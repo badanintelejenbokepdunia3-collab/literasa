@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#edf1f8"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Kantor Pos Kelas | Literasa</title>
+<link rel="stylesheet" href="literasa.css">
+<style>
+/* ===== Kantor Pos Kelas v2 ===== */
+:root{--bar:56px;--tab:64px}
+body{padding-top:calc(var(--bar) + var(--sat) + 6px);padding-bottom:calc(var(--tab) + var(--sab))}
+h2{font:800 1.55rem/1.15 var(--f-h);margin:6px 0 8px}
+h3{font:700 1.08rem var(--f-h);margin:18px 0 6px}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:.92rem}
+a{color:var(--v);font-weight:700}
+button{font-family:inherit;color:inherit}
+main{max-width:640px;margin:0 auto;padding:14px 16px 150px}
+section{display:none}section.a{display:block;animation:inn .28s both}
+
+/* ---- bilah atas ---- */
+.bar{position:fixed;z-index:30;left:0;right:0;top:0;padding-top:var(--sat);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.bar::after{content:"";display:block;height:6px;background:var(--air)}
+.bar .in{max-width:640px;margin:0 auto;height:var(--bar);display:flex;align-items:center;gap:10px;padding:0 12px}
+.bar .lg{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);flex:none;min-height:44px}
+.bar .lg i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--v);color:var(--onv);font-style:normal;font-size:1.05rem;transform:rotate(-5deg)}
+.bar h1{flex:1;min-width:0;margin:0;font:800 1.08rem/1.1 var(--f-h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:800 .86rem var(--f-b);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer}
+.chip b{font-variant-numeric:tabular-nums}
+.chip.hot{color:var(--coral)}
+
+/* ---- tab bawah ---- */
+.tb{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;justify-content:center;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1.5px solid var(--line);padding-bottom:var(--sab)}
+.tb>div{display:flex;width:100%;max-width:640px}
+.tb button{position:relative;flex:1;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--mut);font:700 .72rem var(--f-b);cursor:pointer}
+.tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--spring)}
+.tb button.a{color:var(--v)}
+.tb button.a svg{transform:translateY(-2px) scale(1.1)}
+.tb button.a::before{content:"";position:absolute;top:0;left:30%;right:30%;height:4px;border-radius:0 0 4px 4px;background:var(--v)}
+.tb button:active svg{transform:scale(.9)}
+
+/* ---- kartu & akordeon ---- */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+details{background:var(--card);border:1.5px solid var(--line);border-radius:18px;margin:12px 0;padding:0 16px 1px;overflow:hidden}
+details[open]{border-color:var(--v2)}
+summary{list-style:none;cursor:pointer;font:700 1.02rem var(--f-h);margin:0 -16px;padding:15px 16px;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;border-right:3px solid var(--v);border-bottom:3px solid var(--v);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .25s}
+details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details .card{background:var(--tint2);border-width:1px}
+
+/* ---- tabel & isi materi ---- */
+.tw{overflow-x:auto;border:1.5px solid var(--line);border-radius:16px;margin:12px 0;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.92rem}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+tr:first-child th{border-top:0}
+th{background:var(--tint);color:var(--v);font:800 .85rem var(--f-b)}
+.pk{display:grid;gap:8px;margin:10px 0}
+.pk>div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.pk b{display:block;color:var(--v);font-family:var(--f-h);margin-bottom:2px}
+.pk span{display:block;font-size:.92rem;line-height:1.45}
+@media(max-width:600px){
+ .tw{overflow:visible;border:0;background:none}
+ .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}
+ .tw tr:first-child{display:none}
+ .tw tr{background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin:0 0 8px;padding:6px 0}
+ .tw td{border:0;padding:4px 12px}
+ .tw td::before{content:attr(data-l);display:block;color:var(--v);font:800 .78rem var(--f-b)}
+}
+ul,ol{padding-left:1.3em}li{margin:.3em 0}
+.vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid.v9{aspect-ratio:9/16;width:min(100%,calc(78vh*9/16),420px);width:min(100%,calc(78svh*9/16),420px);margin:0 auto}.vid video{object-fit:contain;background:#000}
+.ltr2{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:500 .92rem/1.45 'Times New Roman',serif;color:#111}
+.pt{display:flex;gap:9px;align-items:flex-start;margin:7px 0;padding:7px 9px;border:2px dashed hsl(var(--h) 65% 62%);border-radius:12px;background:hsl(var(--h) 80% 98%)}
+.pt .nb{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:hsl(var(--h) 65% 42%);color:#fff;font:800 .74rem var(--f-b);font-style:normal}
+.pt .lb2{display:block;font:800 .76rem var(--f-b);color:hsl(var(--h) 60% 30%)}.pt p{margin:2px 0}
+.fig{width:100%;height:auto;border:1.5px solid var(--line);border-radius:16px;background:#fff}
+
+/* ---- form ---- */
+input,textarea{width:100%;min-height:48px;padding:11px 14px;margin:6px 0;border:2px solid var(--line);border-radius:14px;font:500 1rem var(--f-b);background:var(--card);color:var(--ink)}
+input:focus,textarea:focus{outline:0;border-color:var(--v)}
+::placeholder{color:var(--mut);opacity:.8}
+
+/* ===== KUIS: satu soal per layar ===== */
+.qz{margin:6px 0}
+.qh{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.qbar{flex:1;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.qbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--ok);transition:width .35s}
+.qn{font:800 .85rem var(--f-b);color:var(--mut);font-variant-numeric:tabular-nums}
+.qc{font:800 .85rem var(--f-b);color:var(--coral);min-width:3.2em;text-align:right}
+.q{counter-reset:o;background:none;border:0;padding:0;margin:0;animation:inn .25s both}
+.q>p:first-child{margin:0 0 14px;font:700 1.12rem/1.5 var(--f-h)}
+.q>p:first-child>b:first-child{display:none}
+.o{counter-increment:o;appearance:none;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;margin:10px 0;padding:12px 14px;
+  border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:var(--card);color:var(--ink);font:600 .98rem/1.4 var(--f-b);cursor:pointer;position:relative;
+  transition:transform .12s,border-color .15s,background .15s}
+.o::before{content:counter(o,upper-alpha);flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:2px solid var(--line);color:var(--mut);font:800 .85rem var(--f-b)}
+.o:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.o.s{border-color:var(--v);background:var(--tint)}.o.s::before{background:var(--v);border-color:var(--v);color:var(--onv)}
+.o.ok{border-color:var(--ok);background:var(--okbg);animation:pop .4s var(--spring)}.o.ok::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}
+.o.no{border-color:var(--bad);background:var(--badbg);animation:shake .4s}.o.no::before{content:"✕";background:var(--bad);border-color:var(--bad);color:#fff}
+.o:disabled{cursor:default}.o:disabled:not(.ok):not(.no){opacity:.55}
+.ex{margin:0}
+.fbk{position:sticky;bottom:calc(var(--tab) + var(--sab) + 10px);margin:16px -4px 0;padding:14px 16px 16px;border-radius:18px;background:var(--okbg);border:2px solid var(--ok);animation:sheet .3s var(--spring) both;z-index:5}
+.fbk.no{background:var(--badbg);border-color:var(--bad)}
+.fbk b{display:block;font:800 1.1rem var(--f-h);color:var(--ok)}.fbk.no b{color:var(--bad)}
+.fbk p{margin:4px 0 12px;font-size:.93rem;color:var(--ink)}
+.fbk .btn{width:100%}.fbk.no .btn{background:var(--bad);box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 60%,#000);color:#fff}.fbk:not(.no) .btn{background:var(--ok);box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 60%,#000);color:#fff}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+.qgo{position:sticky;bottom:calc(var(--tab) + var(--sab) + 10px);margin-top:16px;z-index:5}.qgo .btn{width:100%}
+.res{position:relative;text-align:center;background:var(--card);border:2px solid var(--v);border-radius:20px;padding:20px 16px;margin:8px 0;animation:pop .5s var(--spring)}
+.res .st3{font-size:2.2rem;letter-spacing:4px;line-height:1.1}.res .st3 u{text-decoration:none;opacity:.25;filter:grayscale(1)}
+.res h4{margin:6px 0 2px;font:800 1.35rem var(--f-h)}.res p{margin:2px 0;color:var(--mut)}
+.res .xpg{display:inline-block;margin:8px 0 2px;padding:4px 12px;border-radius:999px;background:var(--sun);color:#3a2a00;font:800 .88rem var(--f-b)}
+.res .btn{margin-top:12px}
+.res .jl{margin-top:10px;text-align:left;padding:12px;border-radius:14px;background:var(--tint);font-size:.92rem;color:var(--ink)}
+
+/* ---- paspor (beranda) ---- */
+.paspor{margin:2px 0 14px}
+.paspor .in{padding:16px}
+.pp-top{display:flex;gap:14px;align-items:center}
+.pp-id{flex:1;min-width:0}
+.pp-id h2{margin:0;font-size:1.3rem;overflow:hidden;text-overflow:ellipsis}
+.pp-rank{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:8px;background:var(--tint);color:var(--v);font:800 .8rem var(--f-b)}
+.cap{flex:none;position:relative;width:84px;height:84px;display:grid;place-items:center;text-align:center;border-radius:50%;border:3px double var(--pink);color:var(--pink);transform:rotate(-9deg);cursor:pointer;background:none;font-family:var(--f-h)}
+.cap::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid currentColor;opacity:.7}
+.cap b{display:block;font:800 1.9rem/1 var(--f-h)}.cap small{display:block;font:800 .6rem/1.1 var(--f-b);margin-top:1px}
+.cap.off{color:var(--mut);border-color:var(--line)}
+.xpb{margin:14px 0 4px;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.xpb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--sun),var(--coral));transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.xpl{display:flex;justify-content:space-between;font:700 .78rem var(--f-b);color:var(--mut)}
+.paspor .btn{margin-top:14px;width:100%;min-height:54px;font-size:1.05rem;background:var(--coral);box-shadow:0 4px 0 #b84f00;color:#1b0b00}
+.paspor .btn:active{box-shadow:0 1px 0 #b84f00}
+.tip{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:var(--tint2);font-size:.9rem;line-height:1.45}
+.tip i{font-style:normal;font-size:1.5rem;line-height:1}
+.dl{margin:12px 0;padding:14px;border-radius:18px;background:var(--card);border:2px dashed var(--v2)}
+.dl h3{margin:0 0 2px;font-size:1.05rem}
+.dl.dn{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.hd{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 2px}.hd h3{margin:0}
+
+/* ---- peta jalur ---- */
+.path{position:relative;margin:10px 0 12px;padding:0 0 0 0}
+.path::before{content:"";position:absolute;left:31px;top:30px;bottom:30px;width:0;border-left:4px dashed var(--line)}
+.nd{--c:var(--v);position:relative;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.nd:nth-child(1){--c:#1f4fd8}.nd:nth-child(2){--c:#e5383b}.nd:nth-child(3){--c:#0e9f7e}.nd:nth-child(4){--c:#2e9bff}.nd:nth-child(5){--c:#ff7a1a}.nd:nth-child(6){--c:#8a5cf6}
+.nd .ic{flex:none;position:relative;z-index:1;width:66px;height:66px;display:grid;place-items:center;font-size:1.8rem;background:var(--c);color:#fff;
+  --d:4px;-webkit-mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/12px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/12px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 12px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 12px repeat-y;-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/12px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/12px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 12px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 12px repeat-y;mask-composite:intersect}
+.nd .tx{flex:1;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;transition:transform .12s}
+.nd:active .tx{transform:scale(.98)}
+.nd .tx b{display:block;font:800 1rem/1.25 var(--f-h)}.nd small{display:block;color:var(--mut);font-size:.84rem;line-height:1.35;margin-top:2px}
+.nd.done .ic{background:var(--ok)}.nd.done .tx{border-color:var(--ok)}
+.nd.cur .tx{border:2px solid var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
+.nd.cur .tx::after{content:"Lanjut";position:absolute;top:-9px;right:12px;background:var(--c);color:#fff;font:800 .72rem var(--f-b);padding:2px 10px;border-radius:999px}
+.nd.lk .ic{background:var(--line);color:var(--mut)}.nd.lk .tx{background:var(--tint2);border-style:dashed}.nd.lk b{color:var(--mut)}
+
+/* ---- halaman level ---- */
+.crumb{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:0 0 6px -6px;padding:0 10px;border:0;background:none;color:var(--v);font:800 .95rem var(--f-b);cursor:pointer}
+.lb{--lc:var(--v);display:flex;gap:14px;align-items:center;border-radius:18px;padding:14px;margin:0 0 12px;background:var(--card);border:2px solid var(--lc)}
+.lb .bg{flex:none;width:64px;height:64px;display:grid;place-items:center;font-size:1.9rem;background:var(--lc);color:#fff;
+  --d:4px;-webkit-mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/12px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/12px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 12px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 12px repeat-y;-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/12px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/12px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 12px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 12px repeat-y;mask-composite:intersect}
+.lb h2{margin:0 0 2px!important;font-size:1.25rem}.lb p{margin:0;color:var(--mut);font-size:.9rem;line-height:1.4}
+.lhint{margin:0 2px 12px;font-size:.9rem;color:var(--ink2)}
+.stp{position:sticky;top:calc(var(--bar) + var(--sat) + 6px);z-index:20;display:flex;gap:6px;margin:0 -16px 14px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.stp button{flex:1;min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:12px;font:800 .8rem/1.15 var(--f-b);padding:6px 4px;color:var(--mut);cursor:pointer;transition:background .2s,color .2s}
+.stp .a{background:var(--v);border-color:var(--v);color:var(--onv)}
+.stp .dn:not(.a){color:var(--ok);border-color:var(--ok)}.stp .dn:not(.a)::before{content:"✓ "}
+.pn{display:none}.pn.a{display:block;animation:inn .3s both}
+.nx{margin:22px 0 0}.nx .btn{width:100%;min-height:54px;font-size:1.02rem}
+
+/* ---- album prangko ---- */
+.albh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.albh .chip{cursor:default}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.bd{position:relative;text-align:center;padding:0;filter:drop-shadow(0 6px 8px rgba(15,27,61,.18))}
+.bd .pf{--d:5px;background:var(--card);padding:14px 10px 14px;
+  -webkit-mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/14px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/14px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 14px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 14px repeat-y;-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/14px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/14px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 14px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 14px repeat-y;mask-composite:intersect}
+.bd .md{display:grid;place-items:center;aspect-ratio:1;margin:0 auto 10px;width:100%;border:2px solid var(--line);border-radius:6px;font-size:2.6rem;background:var(--tint2);color:var(--mut);position:relative;overflow:hidden}
+.bd b{display:block;font:800 .98rem/1.2 var(--f-h)}.bd small{display:block;color:var(--mut);font-size:.78rem;margin-top:4px;line-height:1.35}
+.bd.on .md{border-color:transparent;background:var(--c,var(--v));color:#fff}
+.bd.on .md::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 4s ease-in-out infinite}
+.bd.on .cp{position:absolute;right:6px;bottom:44px;z-index:2;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:2px double var(--pink);color:var(--pink);font:800 .55rem/1.05 var(--f-b);transform:rotate(-14deg);background:color-mix(in srgb,var(--card) 80%,transparent)}
+.bd:not(.on) .md{filter:grayscale(1);opacity:.55}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}
+.mini .bd .pf{padding:8px 6px 8px}.mini .bd .md{font-size:1.6rem;margin-bottom:6px}.mini .bd b{font-size:.78rem}.mini .bd small{font-size:.68rem}
+
+/* ---- halaman aku ---- */
+.prof{display:flex;gap:14px;align-items:center}
+.ava{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--v);color:var(--onv);font:800 1.8rem var(--f-h)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.stats div{text-align:center;padding:10px 4px;border-radius:14px;background:var(--tint2)}
+.stats b{display:block;font:800 1.35rem var(--f-h)}.stats span{display:block;font:700 .72rem var(--f-b);color:var(--mut)}
+.rl{list-style:none;padding:0;margin:8px 0 0}
+.rl li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);color:var(--mut);font-weight:700}
+.rl li:first-child{border-top:0}.rl li.on{color:var(--ink)}.rl li i{font-style:normal;width:28px;text-align:center}.rl li em{margin-left:auto;font:700 .8rem var(--f-b);font-style:normal}
+.rl li.now{color:var(--v)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row span{font-weight:700}.row small{display:block;color:var(--mut);font-weight:500;font-size:.8rem}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--tint)}
+.seg button{min-width:44px;min-height:40px;padding:0 12px;border:0;border-radius:9px;background:none;font:800 .85rem var(--f-b);color:var(--mut);cursor:pointer}
+.seg button.a{background:var(--card);color:var(--v);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw{position:relative;flex:none;width:54px;height:32px;border:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s var(--spring)}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{transform:translateX(22px)}
+textarea.code{min-height:84px;font:500 .78rem/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns .btn{flex:1;min-width:130px}
+.cred{margin:20px 0 0;text-align:center;font-size:.82rem;color:var(--mut)}
+
+/* ---- amplop pembuka ---- */
+#ov{position:fixed;inset:0;z-index:100;background:rgba(7,14,40,.94);display:none;place-items:center;padding:20px}
+#ov.on{display:grid;animation:inn .25s both}
+.evw{text-align:center;color:#fff;margin-top:70px}.evw #oh{display:inline-block;background:rgba(255,255,255,.14);border:2px solid #fff;border-radius:99px;padding:10px 20px;margin-top:6px;font:800 1rem var(--f-b);cursor:pointer}
+.ev{position:relative;width:min(320px,84vw);height:200px;margin:0 auto 18px;cursor:pointer;perspective:900px;filter:drop-shadow(0 26px 26px rgba(0,0,0,.5))}
+.ev>div{position:absolute}.ev .bk{inset:0;background:#f4f7fd;border-radius:12px;background-image:var(--air);background-size:auto;-webkit-mask:none}
+.ev .bk::after{content:"";position:absolute;inset:7px;background:#f4f7fd;border-radius:7px}
+.ev .lt{left:9%;right:9%;top:28px;height:150px;opacity:0;background:#fff;border-radius:8px;padding:16px;color:#0f1b3d;transition:transform .8s .45s var(--spring),opacity .25s .35s;z-index:2;overflow:hidden;text-align:left;border-top:6px solid #e5383b}
+.ev .lt b{font:800 1.1rem var(--f-h)}.ev .lt p{font-size:.88rem;margin:6px 0;color:#3a476b}
+.ev .fr{inset:0;background:#e3e9f6;border-radius:12px;clip-path:polygon(0 38%,50% 74%,100% 38%,100% 100%,0 100%);z-index:3}
+.ev .fl2{left:0;right:0;top:0;height:148px;background:#d4dcf0;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .55s;z-index:4;border-radius:12px 12px 0 0}
+.ev .sl{left:calc(50% - 22px);top:98px;width:44px;height:44px;border-radius:50%;background:#e5383b;border:3px solid #fff;display:grid;place-items:center;z-index:5;transition:opacity .3s;font-size:1.2rem;box-shadow:0 6px 12px rgba(0,0,0,.3)}
+.ev.open .fl2{transform:rotateX(180deg);z-index:1}.ev.open .sl{opacity:0}.ev.open .lt{transform:translateY(-150px);opacity:1}
+.ev:not(.open){animation:bob 1.8s ease-in-out infinite}
+#ob{visibility:hidden}.ev.open~#ob{visibility:visible;animation:pop .5s var(--spring)}
+
+/* ---- pop-up lencana, pangkat, XP ---- */
+.sg{position:fixed;inset:0;z-index:98;display:grid;place-items:center;pointer-events:none}
+.sg div{background:var(--card);border:3px solid var(--sun);border-radius:20px;padding:20px 32px;text-align:center;font:800 1.4rem var(--f-h);color:var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:slam .5s var(--spring) both,out .4s 2.1s forwards;max-width:86vw}
+.sg small{display:inline-block;background:var(--pink);color:#fff;border-radius:6px;padding:2px 12px;font:800 .78rem var(--f-b);margin-bottom:6px}
+.sg span{display:block;font-size:2.8rem;margin-bottom:2px}
+@keyframes slam{from{transform:scale(2.4) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(-3deg);opacity:1}}@keyframes out{to{opacity:0;transform:scale(.9) translateY(-20px)}}
+.xpt{position:fixed;left:50%;top:calc(var(--bar) + var(--sat) + 18px);transform:translateX(-50%);z-index:99;padding:6px 14px;border-radius:999px;background:var(--sun);color:#3a2a00;font:800 .95rem var(--f-b);pointer-events:none;animation:xpu 1.4s ease-out both}
+@keyframes xpu{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+
+/* ---- game layar penuh ---- */
+#gm{position:fixed;inset:0;z-index:120;background:#0a1124;display:none;flex-direction:column;height:100vh;height:100dvh}
+#gm.on{display:flex;animation:sheet .35s var(--spring) both}
+#gm .gb{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--sat)) 12px 8px;color:#fff;font:800 1rem var(--f-h)}
+#gm .gb b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gm .gb .btn{background:rgba(255,255,255,.16);box-shadow:none;color:#fff}
+#gm iframe{flex:1;border:0;width:100%;background:var(--bg)}
+.gcard{text-align:center}.gcard .big{font-size:2.8rem;line-height:1.2}
+.gcard .btn{margin-top:12px;font-size:1.05rem;min-height:54px}
+@media(prefers-reduced-motion:reduce){.bd.on .md::after{display:none}}
+
+</style></head><body>
+<script src="literasa.js"></script>
+<header class="bar"><div class="in"><a class="lg" href="index.html" aria-label="Kembali ke beranda Literasa"><i>💌</i></a><h1 id="bt">Peta Petualangan</h1><button class="chip" onclick="go('aku')" aria-label="Total XP"><span aria-hidden="true">⭐</span><b id="bxp">0</b></button><button class="chip hot" onclick="go('aku')" aria-label="Runtutan hari"><span aria-hidden="true">🔥</span><b id="bsk">0</b></button></div></header>
+<div id="gm" role="dialog" aria-modal="true" aria-label="Game"><div class="gb"><b id="gt"></b><button class="btn sm" id="gx">✕ Tutup</button></div><iframe id="gf" title="Game" allow="autoplay"></iframe></div>
+<div id="ov"><div class="evw"><div class="ev" id="ev"><div class="bk"></div><div class="lt"><b id="ot"></b><p id="ox"></p></div><div class="fr"></div><div class="fl2"></div><div class="sl">💌</div></div><p id="oh" role="button" tabindex="0">👆 Ketuk amplop untuk membukanya</p><button class="btn" id="ob">Masuk</button></div></div>
+<main>
+<section id="home"></section>
+<section id="peta"></section>
+<section id="materi"></section>
+<section id="bedah"></section>
+<section id="latihan"></section>
+<section id="pilah"></section>
+<section id="misi"></section>
+<section id="asesmen"></section>
+<section id="lencana"></section>
+<section id="aku"></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let P={};try{P=JSON.parse(localStorage.getItem('kps')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('kps',JSON.stringify(P))}catch(e){}};
+/* Migrasi: soal latihan diganti ke level kognitif C4 dan jumlah butirnya berubah, jadi skor dan lencana dihitung ulang. Nama, jalur, dan refleksi tetap. */
+if(P.v!==4){['l1','l2','l3','l4','l1b','s2','s4','c','g1','p4'].forEach(k=>delete P[k]);P.v=4;save()}
+const got=k=>(P[k]||0)>=75;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t,ic){const e=document.createElement('div');e.className='tst';e.setAttribute('role','status');e.textContent=(ic||'🔒')+' '+t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
+const tb=(h,r)=>'<div class="tw"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map((x,i)=>'<td data-l="'+h[i]+'">'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+const FN=['Formal','Nonformal'];
+const BADGES=[['l1','Detektif Muda'],['l2','Ahli Bedah Surat'],['l3','Detektif Bahasa'],['l4','Petugas Pos Teladan']];
+
+/* ===== MESIN KUIS v2: satu soal per layar (tanda tangan fungsi tetap) ===== */
+function quiz(el,orig,fb,done,rt){
+  let items=orig;
+  if(rt){items=orig.map(it=>{if(it[1].length<3)return it;const ix=shuf(it[1].map((_,i)=>i));return [it[0],ix.map(i=>it[1][i]),ix.indexOf(it[2]),it[3]]});if(orig.shuf!==false)items=shuf(items)}
+  el.innerHTML='';el.classList.add('qz');
+  const N=items.length,ans=[];let i=0,combo=0,fin=false;
+  const w=document.createElement('div');el.append(w);
+  function head(){return '<div class="qh"><div class="qbar"><i style="width:'+(100*i/N)+'%"></i></div><span class="qn">'+(i+1)+'/'+N+'</span><span class="qc">'+(combo>1?'🔥 ×'+combo:'')+'</span></div>'}
+  function draw(){
+    const it=items[i];let lock=false;
+    w.innerHTML=head();
+    const d=document.createElement('div');d.className='q';d.innerHTML='<p><b>'+(i+1)+'.</b> '+it[0]+'</p>';
+    const tail=document.createElement('div');
+    const bs=it[1].map((t,j)=>{const b=document.createElement('button');b.className='o';b.textContent=t;b.onclick=()=>pick(j);d.append(b);return b});
+    w.append(d,tail);
+    const last=i==N-1;
+    function nextBtn(label){const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=()=>{i++;i<N?(draw(),el.scrollIntoView({block:'start'})):finish()};return b}
+    function pick(j){
+      if(lock)return;touchStreak();ans[i]=j;const ok=j==it[2];
+      if(fb){
+        lock=true;bs.forEach((b,k)=>{b.disabled=true;if(k==it[2])b.classList.add('ok');else if(k==j)b.classList.add('no')});
+        combo=ok?combo+1:0;Lit.fx(ok?'ok':'no');if(ok)Lit.burst(bs[j],8);
+        w.querySelector('.qc').textContent=combo>1?'🔥 ×'+combo:'';
+        const f=document.createElement('div');f.className='fbk'+(ok?'':' no');f.setAttribute('role','status');
+        f.innerHTML='<b>'+(ok?(combo>2?'Beruntun! Tepat sekali':'Tepat!'):'Belum tepat')+'</b>'+(it[3]?'<p>'+it[3]+'</p>':(ok?'':'<p>Jawaban yang benar ditandai hijau.</p>'));
+        f.append(nextBtn(last?'Lihat hasil':'Lanjut'));tail.append(f);
+        w.querySelector('.qbar i').style.width=(100*(i+1)/N)+'%';
+        setTimeout(()=>f.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
+      }else{
+        Lit.fx();bs.forEach((b,k)=>b.classList.toggle('s',k==j));
+        if(!tail.firstChild){const g=document.createElement('div');g.className='qgo';g.append(nextBtn(last?'Periksa jawaban':'Lanjut'));tail.append(g)}
+      }
+    }
+  }
+  function finish(){
+    if(fin)return;fin=true;
+    const s=items.filter((it,k)=>ans[k]==it[2]).length,pct=Math.round(100*s/N);
+    let gained=0;
+    if(el.id&&el.id!=='daily'){P.xq=P.xq||{};const old=P.xq[el.id]||0;gained=Math.max(0,s-old)*10;P.xq[el.id]=Math.max(old,s)}
+    save();
+    const stars=pct>=90?3:pct>=75?2:pct>=50?1:0;
+    w.innerHTML='<div class="res"><div class="st3" aria-label="'+stars+' dari 3 bintang">'+[0,1,2].map(k=>k<stars?'⭐':'<u>⭐</u>').join('')+'</div><h4>'+(pct>=75?'Mantap!':pct>=50?'Hampir!':'Ayo coba lagi')+'</h4><p>Skor: <b>'+s+' dari '+N+'</b>'+(N>1?' benar':'')+'</p>'+(gained?'<span class="xpg">+'+gained+' XP</span>':'')+'</div>';
+    const r=w.querySelector('.res'),rb=document.createElement('button');rb.className='btn ghost';rb.textContent='Ulangi';rb.onclick=()=>quiz(el,orig,fb,done,true);r.append(rb);
+    if(gained)gain(gained);Lit.fx(pct>=75?'win':'no');chrome();
+    done&&done(s,N);xpCheck();
+  }
+  draw();
+}
+
+const PN=()=>({l1:{mis:MIS.length,l1:L1.length},l3:{l3:L3.length,pk:KALIMAT.length}});
+function setLvl(k,pct){const old=P[k]||0;P[k]=Math.max(old,pct);save();stamps();if(pct>=75){confetti();if(old<75)stampPop(k)}}
+/* Skor level = jumlah benar terbaik tiap komponen / jumlah semua butir komponen. Komponen yang belum dikerjakan dihitung 0. */
+function part(k,q,sc,n){P.c=P.c||{};const c=P.c[k]=P.c[k]||{};c[q]=Math.max(c[q]||0,sc);const pn=PN()[k];
+  const S=Object.keys(pn).reduce((a,x)=>a+Math.min(c[x]||0,pn[x]),0),N=Object.keys(pn).reduce((a,x)=>a+pn[x],0);setLvl(k,Math.round(100*S/N))}
+function stamps(){chrome();if(window.renderL)renderL();if(window.renderH)renderH();if(window.renderA&&$('#aku').classList.contains('a'))renderA();xpCheck()}
+
+/* ===== DATA ===== */
+const MATERI=[
+['M1 Apa sih surat itu?','<p>Surat adalah sarana komunikasi tertulis untuk menyampaikan maksud, informasi, atau perasaan kepada orang atau lembaga lain. Fungsinya: menyampaikan pesan kepada pihak yang jauh, menjadi bukti tertulis, menjadi arsip, dan menjaga hubungan baik.</p>'+tb(['Tujuan','Contoh situasi'],[['Memberi kabar','Bercerita liburan kepada sahabat atau nenek'],['Memberitahukan','Sekolah memberi tahu jadwal kegiatan kepada orang tua'],['Memohon','Murid memohon izin tidak masuk; OSIS memohon izin memakai aula'],['Mengundang','Sekolah mengundang wali murid rapat; undangan ulang tahun'],['Menyampaikan perasaan','Ucapan terima kasih, selamat, atau rindu']])+'<p class="mut">Jeda Detektif (30 detik): ucapkan pengertian surat dan dua tujuannya dengan kalimatmu sendiri, tanpa membaca.</p>'],
+['M2 Jenis surat: formal dan nonformal','<p>Jenis surat ditentukan oleh penerima dan tujuannya. Kesopanan bukan penentu, sebab surat nonformal pun harus santun. Istilah lain: surat formal disebut juga surat resmi atau surat dinas, dan surat nonformal disebut juga surat pribadi.</p>'+tb(['Aspek','Formal','Nonformal'],[['Penerima','Lembaga atau orang yang dihormati (kepala sekolah, wali kelas, wali murid)','Teman, sahabat, keluarga'],['Tujuan','Izin, permohonan, pemberitahuan, undangan resmi','Kabar, cerita, ucapan, undangan santai'],['Struktur','Lengkap: kop, nomor, lampiran, hal, alamat tujuan, dst.','Sederhana dan luwes; pola umum 7 bagian'],['Bahasa','Baku, lugas, sangat hormat','Santai dan akrab, tidak kasar']])],
+['M3 Struktur surat formal (10 unsur)','<p>Pahami lewat fungsinya: apa akibatnya bila bagian itu hilang?</p>'+tb(['No','Unsur','Fungsi','Jika hilang'],[[1,'Kop surat','Identitas lembaga pengirim','Tidak tahu surat dari lembaga mana'],[2,'Nomor surat','Penanda urutan arsip','Sulit dicari dan diarsipkan'],[3,'Lampiran','Jumlah berkas yang dikirim (“-” bila tidak ada)','Tidak tahu ada berkas yang harus diperiksa'],[4,'Hal (perihal)','Pokok isi dalam satu frasa','Harus membaca semuanya dulu'],[5,'Tempat dan tanggal','Tempat dan waktu surat dibuat','Batas waktu menjadi kabur'],[6,'Alamat tujuan','Kepada siapa surat ditujukan','Tidak jelas siapa yang menanggapi'],[7,'Salam pembuka','Sapaan hormat','Surat terasa tiba-tiba'],[8,'Isi surat','Pembuka, rincian, penutup','Maksud tidak tersampaikan'],[9,'Salam penutup','Penutup yang hormat','Surat berhenti mendadak'],[10,'Tanda tangan dan nama terang','Pengesahan dan identitas','Surat tidak sah, penulis tidak diketahui']])],
+['M4 Struktur surat nonformal (7 unsur)','<p>Bentuknya lebih luwes daripada surat formal, tetapi pola umumnya terdiri atas tujuh bagian dan tiap bagian punya fungsi. Bila satu bagian hilang, surat terasa kurang jelas atau kurang santun.</p>'+tb(['No','Unsur','Contoh','Jika hilang'],[[1,'Tempat dan tanggal','Bandung, 23 November 2026','Tidak tahu kapan ditulis'],[2,'Salam pembuka','Halo, Elsa!','Terasa dingin dan tiba-tiba'],[3,'Pembuka isi','Apa kabar? Semoga sehat, ya.','Kurang ramah'],[4,'Isi surat','Kelasku kemarin juara satu lomba kebersihan.','Tidak ada pesan'],[5,'Penutup isi','Kabari aku ya kalau bisa datang.','Tidak tahu yang diharapkan'],[6,'Salam penutup','Salam sayang,','Berhenti mendadak'],[7,'Nama pengirim','Dhea','Tidak tahu penulisnya']])],
+['M5 Membandingkan struktur (Kembar tapi beda)','<p><b>Ada pada kedua jenis:</b> tempat dan tanggal, salam pembuka, isi surat, salam penutup, nama pengirim.</p><p><b>Hanya pada surat formal:</b> kop surat (bila dari lembaga), nomor surat, lampiran, hal, alamat tujuan.</p>'],
+['M6 Kaidah kebahasaan surat','<p>Lima aspek: ragam bahasa, kata sapaan, pilihan kata dan kalimat, kesantunan, ejaan (EBI Edisi V).</p>'+tb(['Aspek','Formal','Nonformal'],[['Ragam','Baku, lugas. “Saya memohon izin tidak mengikuti pelajaran.”','Santai, akrab. “Aku nggak bisa masuk sekolah, ya.”'],['Sapaan','Yth., Bapak/Ibu, Saudara; saya/kami','Nama panggilan, kamu, kakak; aku'],['Pilihan kata','sehubungan dengan, mohon, berkenan, demikian. “Sehubungan dengan lomba pidato, saya mohon izin mengikuti kegiatan tersebut.”','ya, yuk, nih dipakai wajar. “Aku mau ikut lomba pidato, boleh ya? Doain aku, yuk!”'],['Kesantunan','Sangat hormat: mohon, terima kasih. “Mohon Ibu berkenan memberi izin. Atas perhatian Ibu, saya ucapkan terima kasih.”','Tetap sopan, tidak mengejek. “Boleh aku pinjam bukumu? Makasih ya, kamu baik banget.”'],['Ejaan','Kapital, kata depan, tanda baca benar','Aturan sama']])+tb(['Akrab','Baku','Akrab','Baku'],[['nggak','tidak','banget','sekali'],['gimana','bagaimana','cuma','hanya'],['udah','sudah','bilang','mengatakan'],['bikin','membuat','kasih tahu','memberi tahu']])+tb(['Keliru','Benar'],[['dirumah','di rumah'],['silahkan','silakan'],['terimakasih; ijin','terima kasih; izin'],['hari sabtu, 5 desember 2026','hari Sabtu, 5 Desember 2026'],['pukul 08.00 wib','pukul 08.00 WIB'],['Dengan hormat.','Dengan hormat,'],['yth. bapak kepala sekolah','Yth. Bapak Kepala Sekolah']])],
+['M7 Tiga Petunjuk Detektif','<div class="pk"><div><b>1. Penerima dan tujuan</b><span>Formal: lembaga atau orang yang dihormati, urusan resmi.</span><span>Nonformal: teman atau keluarga, urusan pribadi.</span></div><div><b>2. Struktur</b><span>Formal: ada kop, nomor, lampiran, hal.</span><span>Nonformal: sederhana dan luwes, diawali tanggal dan sapaan akrab.</span></div><div><b>3. Bahasa</b><span>Formal: baku, lugas, sangat hormat.</span><span>Nonformal: santai, akrab, tetap santun.</span></div></div>'],
+['M8 Anggapan keliru yang perlu diluruskan','<ul><li>“Surat nonformal boleh asal-asalan.” Yang benar: lebih akrab, tetapi tetap jelas dan santun.</li><li>“Surat yang sopan pasti formal.” Yang benar: jenis ditentukan penerima, tujuan, dan struktur.</li><li>“Surat formal harus panjang dan berkata sulit.” Yang benar: jelas, lengkap, ringkas, baku.</li><li>“Semua surat formal pakai kop.” Yang benar: kop untuk lembaga; surat perseorangan biasanya tanpa kop.</li><li>“Bagian surat cukup dihafal urutannya.” Yang benar: pahami fungsinya.</li></ul><p class="mut">Jeda Detektif (30 detik): jelaskan ulang satu pelurusan dengan bahasamu sendiri memakai “karena ...”, boleh diucapkan pelan.</p>'],
+['Isi surat formal: pembuka, rincian, penutup','<p>Lihat lagi bagian 8 pada surat formal bernomor di atas. Isi surat formal terdiri atas tiga bagian.</p>'+tb(['Bagian','Fungsi','Contoh'],[['Pembuka','Latar belakang atau alasan surat','Sehubungan dengan rencana kegiatan bakti sosial OSIS, ...'],['Rincian','Apa, kapan, di mana, untuk apa','... memohon izin menggunakan aula sekolah pada Sabtu, 5 Desember 2026 ...'],['Penutup','Harapan dan terima kasih','Atas perhatian dan izin Bapak, kami mengucapkan terima kasih.']])],
+['Isi surat nonformal: pembuka, isi, penutup','<p>Lihat lagi surat nonformal bernomor di atas. Isinya dibagi tiga, tetapi bahasanya akrab.</p>'+tb(['Bagian','Fungsi','Contoh'],[['Pembuka isi','Menyapa dan menanyakan kabar','Apa kabar? Semoga kamu sehat dan selalu semangat, ya.'],['Isi surat','Pesan atau cerita utama','Kelasku kemarin juara satu lomba kebersihan. Senang sekali rasanya!'],['Penutup isi','Harapan atau pesan akhir','Kabari aku ya kalau kamu bisa datang.']])],
+['Ungkapan khas surat formal','<ul><li><b>Yth.</b> (Yang terhormat) pada alamat tujuan.</li><li><b>Dengan hormat,</b> salam pembuka; <b>Hormat kami,</b> atau <b>Hormat saya,</b> salam penutup.</li><li><b>Sehubungan dengan ...</b> membuka latar belakang.</li><li><b>mohon</b>, <b>memohon</b>, <b>berkenan</b> menyatakan permintaan dengan hormat.</li><li><b>Demikian surat ini kami sampaikan. Atas perhatian Bapak/Ibu, kami mengucapkan terima kasih.</b> sebagai penutup isi.</li></ul>'],
+['Mengenali jenis surat dari situasinya',tb(['Situasi','Jenis','Petunjuk penentu'],[['Murid memberi tahu wali kelas bahwa ia sakit dan tidak masuk sekolah','Formal','Penerima wali kelas; izin resmi'],['Murid menceritakan lomba kepada sahabat yang pindah kota','Nonformal','Penerima sahabat; memberi kabar'],['OSIS meminta izin memakai aula kepada kepala sekolah','Formal','Penerima kepala sekolah; permohonan resmi'],['Murid mengundang teman ke ulang tahunnya','Nonformal','Penerima teman; undangan pribadi'],['Sekolah mengundang wali murid menghadiri rapat','Formal','Penerima wali murid; undangan resmi']])]
+];
+const fig=ps=>'<div class="ltr2">'+ps.map((p,i)=>'<div class="pt" style="--h:'+(i*34)+'"><i class="nb">'+(i+1)+'</i><div><span class="lb2">'+p[0]+'</span>'+p[1]+'</div></div>').join('')+'</div>';
+const FIGF=fig([['Kop surat','<b>OSIS SMP NEGERI 1 CONTOH</b><br>Jalan Pendidikan No. 10, Contoh'],['Nomor','Nomor : 012/OSIS/XI/2026'],['Lampiran','Lampiran : 1 berkas'],['Hal (perihal)','Hal : Permohonan izin penggunaan aula'],['Tempat dan tanggal','Contoh, 23 November 2026'],['Alamat tujuan','Yth. Bapak Bagus<br>Kepala SMP Negeri 1 Contoh<br>di Tempat'],['Salam pembuka','Dengan hormat,'],['Isi surat','<p>Sehubungan dengan rencana kegiatan bakti sosial OSIS, kami memohon izin menggunakan aula sekolah pada Sabtu, 5 Desember 2026, pukul 08.00 sampai 12.00 WIB. Kegiatan tersebut diikuti oleh seluruh pengurus OSIS dan perwakilan tiap kelas.</p><p>Demikian surat permohonan ini kami sampaikan. Atas perhatian dan izin Bapak, kami mengucapkan terima kasih.</p>'],['Salam penutup','Hormat kami,'],['Tanda tangan dan nama terang','Ketua OSIS<br><i>(tanda tangan)</i><br><u>Aji</u>']]);
+const FIGN=fig([['Tempat dan tanggal','Bandung, 23 November 2026'],['Salam pembuka','Halo, Elsa!'],['Pembuka isi','Apa kabar? Semoga kamu sehat dan selalu semangat, ya.'],['Isi surat','Kelasku kemarin juara satu lomba kebersihan. Senang sekali rasanya!'],['Penutup isi','Libur nanti main ke rumahku, yuk. Kabari aku ya kalau kamu bisa datang.'],['Salam penutup','Salam sayang,'],['Nama pengirim','Dhea']]);
+const KILAT=[["Dhea akan menulis surat izin tidak masuk sekolah kepada wali kelasnya. Pembuka mana yang paling sesuai, dan mengapa?", ["“Hai, Bu Guru!” karena sapaan akrab membuat guru lebih senang membacanya", "“Yth. Ibu Wali Kelas, Dengan hormat,” karena penerimanya guru dan urusannya resmi", "“Bu, dengerin ya,” karena langsung menuju pokok masalah yang hendak disampaikan", "“Halo, wali kelasku!” karena singkat, mudah dibaca, dan terasa dekat dengan guru"], 1, "Penerima guru dan urusan izin resmi menuntut Yth. dan “Dengan hormat,”."], ["Aji menulis kepada sahabatnya yang pindah kota. Kalimat mana yang tidak sesuai dengan penerimanya?", ["Aku kangen, nih. Kapan kamu bisa main ke sini lagi?", "Cerita dong, bagaimana suasana sekolah barumu di sana?", "Di sini aku baik-baik saja, semoga kamu juga begitu ya.", "Bersama surat ini kami memohon kehadiran Saudara di rumah kami."], 3, "Kalimat itu terlalu resmi untuk sahabat; penerima akrab memakai bahasa akrab."], ["Penggalan surat: “Nenek tersayang, di sini aku baik-baik saja. Nenek jangan lupa minum obat, ya. Salam sayang.” Penggalan itu tidak memberi tahu siapa penulisnya. Bagian yang hilang dan fungsinya adalah ...", ["salam pembuka, yang menyapa penerima", "tempat dan tanggal, yang menunjukkan kapan surat ditulis", "nama pengirim, yang menunjukkan identitas penulis", "alamat tujuan, yang menunjukkan kepada siapa surat ditujukan"], 2, "Nama pengirim menunjukkan identitas penulis."], ["Dua kalimat ini sama-sama sopan: (1) “Terima kasih atas hadiahnya, ya. Aku senang sekali.” (2) “Atas perhatian Bapak, kami mengucapkan terima kasih.” Yang paling menjelaskan mengapa jenis kedua surat berbeda adalah ...", ["penerima dan ragam bahasanya berbeda", "panjang kalimatnya berbeda", "keduanya memakai kata terima kasih", "keduanya ditulis pada hari yang berbeda"], 0, "Jenis surat ditentukan penerima, tujuan, dan bahasa. Kesopanan bukan penentu."], ["Surat undangan ulang tahun kepada teman dan surat undangan rapat kepada wali murid sama-sama mengundang. Perbedaan yang paling menentukan jenis keduanya adalah ...", ["jumlah orang yang diundang ke acara itu", "penerima dan tingkat keresmian urusannya", "hari dan tempat pelaksanaan acara yang dituju", "panjang surat dan jumlah kalimatnya"], 1, "Penerima dan keresmian urusan menentukan jenis surat."]];
+const L1=[["Surat A: “Yth. Bapak Kepala SMP ... Dengan hormat, ... memohon izin tidak mengikuti pelajaran ... Hormat saya, Dhea.” Bukti yang paling kuat bahwa surat ini formal adalah ...", ["Suratnya terasa sopan dan hormat kepada penerima", "Penerima kepala sekolah, tujuan izin resmi, dan bahasa baku", "Suratnya ditulis oleh seorang murid untuk gurunya", "Suratnya memuat alasan sakit yang dapat dipercaya"], 1, "Jenis surat ditentukan penerima, tujuan, dan bahasa, bukan kesopanan."], ["Empat situasi: (a) Dhea memohon izin kepada kepala sekolah; (b) Aji bercerita tentang liburan kepada sahabat; (c) OSIS mengundang wali murid rapat; (d) sekolah memberi tahu jadwal kepada orang tua. Situasi yang menuntut surat nonformal beserta petunjuknya adalah ...", ["(a), karena penulisnya seorang murid yang meminta izin", "(c), karena tujuannya mengundang wali murid ke sekolah", "(b), karena penerimanya sahabat dan tujuannya bercerita pribadi", "(d), karena tujuannya memberi tahu jadwal kepada orang tua"], 2, "Nonformal: penerima teman atau keluarga dengan urusan pribadi."], ["Tiga kutipan: (1) “Mohon Bapak berkenan memberi izin.” (2) “Terima kasih ya, hadiahmu bagus banget.” (3) “Kegiatan dijadwalkan pukul 07.00 WIB.” Kutipan yang tujuannya menyampaikan perasaan beserta petunjuknya adalah ...", ["(2), karena mengungkapkan rasa terima kasih kepada teman", "(1), karena memakai kata mohon yang sopan", "(3), karena menyebut waktu kegiatan secara jelas", "(1), karena memakai kata berkenan yang hormat"], 0, "Terima kasih, selamat, dan rindu termasuk menyampaikan perasaan."], ["Ani berkata, “Surat OSIS kepada kepala sekolah untuk meminjam aula itu formal karena isinya sopan.” Budi berkata, “Formal karena penerimanya kepala sekolah dan tujuannya permohonan resmi.” Penalaran yang lebih tepat adalah ...", ["Ani, karena surat yang sopan pasti formal", "Keduanya sama tepat karena hasilnya sama", "Ani dan Budi sama-sama salah, surat itu nonformal", "Budi, karena jenis surat ditentukan penerima dan tujuannya"], 3, "Kesopanan bukan penentu jenis surat."], ["Sebuah surat dibuka “Halo, Windu!” dan ditutup “Salam sayang, Aji.” Hubungan penulis dan penerima yang tersirat dari sapaan dan salam penutup itu adalah ...", ["sahabat yang akrab", "atasan dan bawahan", "pejabat dan masyarakat", "guru dan kepala sekolah"], 0, "Halo dan Salam sayang menunjukkan hubungan akrab."]];
+const L3=[["Kalimat dalam surat kepada kepala sekolah: “Pak, aku nggak masuk ya, lagi sakit nih.” Analisis ragam bahasanya yang paling tepat adalah ...", ["sudah sesuai karena kalimat itu sudah menyebut kata Pak sebagai tanda hormat", "tidak sesuai karena aku, nggak, ya, dan nih akrab; diganti saya, tidak, memohon", "tidak sesuai hanya karena kata nih, sedangkan kata lain sudah baku", "sudah sesuai karena kalimatnya pendek dan langsung menyebut alasan sakit"], 1, "Kepada kepala sekolah dipakai ragam baku: saya, memohon, tidak."], ["Dalam surat resmi tertulis: “Kami pengen izin menggunakan aula sekolah.” Kata yang melanggar ragam baku dan penggantinya adalah ...", ["kata pengen; diganti mohon", "kata izin; diganti ijin", "kata aula; diganti ruangan besar", "kata kami; diganti gue"], 0, "Pengen tidak baku; surat resmi memakai mohon."], ["Surat kepada Bapak Kepala Sekolah dibuka dengan “Hai, Pak!”. Analisis dan perbaikan yang paling tepat adalah ...", ["tepat, karena Pak sudah menunjukkan rasa hormat kepada kepala sekolah", "tidak tepat karena terlalu pendek; perlu ditambah kata-kata lucu agar menarik", "tidak tepat karena Hai terlalu akrab; diganti Yth. Bapak, Dengan hormat,", "tepat, karena surat yang singkat lebih baik dan mudah dibaca"], 2, "Surat formal dibuka dengan Yth. dan “Dengan hormat,”."], ["Penggalan: “Kami mohon ijin dan mengucapkan terimakasih atas perhatian Bapak.” Kesalahan ejaan dan perbaikannya adalah ...", ["ijin menjadi izin dan terimakasih menjadi terima kasih", "hanya izin yang perlu diperbaiki menjadi ijin", "tidak ada kesalahan ejaan", "terimakasih sudah benar; hanya ijin menjadi izin"], 0, "Bentuk baku: izin dan terima kasih."], ["Dua kalimat untuk sahabat: (1) “Makasih ya, kamu baik banget.” (2) “Kamu pelit banget, sih, nggak mau pinjamin buku!” Penilaian yang paling tepat adalah ...", ["keduanya santun karena surat nonformal boleh memakai bahasa apa saja", "(2) santun karena penulisnya jujur menyampaikan pendapatnya", "keduanya tidak santun karena sama-sama memakai kata banget", "(1) santun walau akrab; (2) tidak santun karena mengejek penerima"], 3, "Nonformal boleh akrab, tetapi tidak boleh mengejek."]];
+const L4=[["Sebuah surat sopan kepada sahabat untuk berterima kasih tidak memakai kop dan nomor. Penilaian jenis surat yang paling tepat adalah ...", ["Formal karena suratnya sopan dan menggunakan bahasa yang baik", "Formal karena memuat ucapan terima kasih kepada penerima", "Nonformal, karena penerimanya sahabat dan tujuannya pribadi", "Tidak dapat ditentukan karena tidak ada kop dan nomor"], 2, "Kesopanan bukan penentu jenis surat."], ["Rani berkata, “Semua surat formal harus memakai kop.” Seorang wali murid menulis surat permohonan kepada kepala sekolah tanpa kop. Penilaian atas pernyataan Rani yang paling tepat adalah ...", ["kurang tepat; kop dipakai lembaga, surat formal perseorangan biasanya tanpa kop", "benar, karena tanpa kop surat itu otomatis menjadi nonformal", "benar, karena kop adalah satu-satunya penentu jenis surat formal", "kurang tepat, karena surat formal tidak boleh memakai kop sama sekali"], 0, "Kop dipakai lembaga; surat perseorangan biasanya tanpa kop."], ["Sebuah surat memakai bahasa yang sangat hormat, tetapi penerimanya nenek dan tujuannya memberi kabar. Petunjuk saling bertentangan. Petunjuk yang paling menentukan jenis surat adalah ...", ["bahasa yang sangat hormat", "kop dan nomor surat", "penerima dan tujuan surat", "panjang surat"], 2, "Penerima dan tujuan adalah petunjuk pertama yang paling menentukan."], ["Sebuah surel: “Selamat pagi, Pak. Saya Dhea, ketua kelas VII B. Saya mohon izin meminjam proyektor untuk diskusi pada hari Kamis. Terima kasih, Pak.” Surel itu tanpa kop dan nomor. Analisis yang paling tepat adalah ...", ["nonformal, karena tidak ada kop dan nomor surat", "nonformal, karena dikirim lewat surel, bukan surat kertas", "formal, karena penerimanya guru, tujuannya izin resmi, dan bahasanya baku", "tidak dapat ditentukan karena bentuknya bukan surat kertas"], 2, "Penerima, tujuan, dan bahasa menunjukkan surat formal."]];
+const KALIMAT=[["Kalimat dalam sebuah surat:<br><i>“Yth. Bapak Kepala Sekolah”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Nonformal, karena memakai kata Bapak untuk menyapa penerima", "Formal, karena memakai sapaan hormat Yth. untuk pejabat", "Formal, karena kalimatnya pendek dan tidak memakai tanda seru", "Nonformal, karena tidak diakhiri tanda baca apa pun"], 1, "Petunjuk: Yth. adalah sapaan hormat surat formal."], ["Kalimat dalam sebuah surat:<br><i>“Gimana kabarmu? Aku kangen banget nih.”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Nonformal, karena memakai kata akrab gimana, banget, dan nih", "Formal, karena berupa kalimat pertanyaan yang sopan", "Formal, karena memakai kata kabar yang umum dipakai", "Nonformal, karena memakai tanda tanya di tengah kalimat"], 0, "Petunjuk: gimana, banget, nih adalah ragam akrab."], ["Kalimat dalam sebuah surat:<br><i>“Atas perhatian Bapak/Ibu, kami mengucapkan terima kasih.”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Nonformal, karena ada kata terima kasih di dalamnya", "Nonformal, karena kalimat itu tidak diawali kata Yth.", "Formal, karena memakai ungkapan Atas perhatian Bapak/Ibu dan kami", "Formal, karena kalimat itu diakhiri dengan tanda titik"], 2, "Petunjuk: ungkapan Atas perhatian Bapak/Ibu khas surat formal."], ["Kalimat dalam sebuah surat:<br><i>“Datang ya, aku tunggu!”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Formal, karena diakhiri tanda seru yang tegas", "Formal, karena kalimatnya pendek dan lugas", "Nonformal, karena memakai aku dan partikel ya yang akrab", "Nonformal, karena memakai kata datang dan tunggu"], 2, "Petunjuk: aku dan ya menandakan ragam akrab."], ["Kalimat dalam sebuah surat:<br><i>“Sehubungan dengan rencana kegiatan bakti sosial, kami memohon izin menggunakan aula.”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Nonformal, karena membahas kegiatan sosial di sekolah", "Formal, karena memakai sehubungan dengan dan memohon izin", "Nonformal, karena memakai kata kami sebagai pengganti aku", "Formal, karena kalimatnya panjang dan memiliki banyak kata"], 1, "Petunjuk: sehubungan dengan dan memohon adalah pilihan kata resmi."], ["Kalimat dalam sebuah surat:<br><i>“Halo, Elsa!”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Formal, karena diakhiri tanda seru yang sopan", "Formal, karena menyebut nama penerima secara langsung", "Nonformal, karena kalimatnya terlalu pendek untuk surat", "Nonformal, karena memakai sapaan akrab Halo dan nama panggilan"], 3, "Petunjuk: Halo dan nama panggilan adalah sapaan akrab."], ["Kalimat dalam sebuah surat:<br><i>“Saya tidak dapat mengikuti pelajaran karena sakit.”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Formal, karena memakai saya, tidak dapat, dan mengikuti yang baku", "Nonformal, karena membahas tentang sakit yang bersifat pribadi", "Nonformal, karena memakai kata saya untuk menyebut diri", "Formal, karena menyebut alasan ketidakhadiran penulis"], 0, "Petunjuk: saya, tidak dapat, mengikuti adalah ragam baku."], ["Kalimat dalam sebuah surat:<br><i>“Aku nggak bisa masuk, ya, soalnya lagi sakit.”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Formal, karena menyebut alasan ketidakhadiran penulis", "Nonformal, karena memakai nggak, soalnya, dan lagi yang tidak baku", "Formal, karena memakai kata masuk untuk pergi ke sekolah", "Nonformal, karena kalimatnya pendek dan memakai tanda koma"], 1, "Petunjuk: nggak, soalnya, lagi adalah ragam akrab."], ["Kalimat dalam sebuah surat:<br><i>“Demikian surat ini kami sampaikan.”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Nonformal, karena tidak ada sapaan di dalam kalimatnya", "Formal, karena kalimatnya pendek dan tidak memakai tanda seru", "Nonformal, karena memakai kata kami sebagai pengganti aku", "Formal, karena ungkapan penutup khas surat resmi"], 3, "Petunjuk: Demikian surat ini kami sampaikan adalah penutup khas surat formal."], ["Kalimat dalam sebuah surat:<br><i>“Cepat sembuh ya, jangan lupa istirahat.”</i><br>Jenis surat yang cocok dan petunjuk utamanya adalah ...", ["Formal, karena berisi nasihat yang disampaikan dengan sopan", "Nonformal, karena memakai ya dan perhatian akrab tanpa ungkapan resmi", "Formal, karena memakai kata sembuh yang baku", "Nonformal, karena memakai kata cepat di awal kalimat"], 1, "Petunjuk: ya dan ungkapan perhatian akrab."]];
+
+/* ===== TAMPILAN ===== */
+;
+
+const lv=(t,d,go,b)=>'<div class="card lv"><b>'+t+'</b><br><span class="mut">'+d+'</span><br>'+(go?'<button class="btn" style="margin-top:6px" onclick="show(\''+go+'\')">Buka</button> ':'')+(b?'<span class="mut">Lencana: '+b+'</span>':'')+'</div>';
+$('#peta').innerHTML='<h2>Halo, Petugas Pos Baru!</h2><p>Kantor Pos Kelas kebanjiran surat. Misimu: menganalisis struktur dan kaidah kebahasaan surat, lalu membedakan surat formal dan nonformal. Selesaikan level secara berurutan dan jawab dengan alasan “karena ...”.</p>'+
+lv('Level 0: Loket Selamat Datang','Kuis Kilat (5 soal) di bawah menentukan jalurmu: Mahir bila 4 soal atau lebih benar.')+'<div class="card"><b>Tujuan Pembelajaran</b><ol><li>Menganalisis penerima, tujuan, dan ragam bahasa surat, termasuk hubungan penulis dan penerima yang tersirat, untuk membedakan surat formal dan nonformal dengan alasan berbukti kutipan.</li><li>Menganalisis struktur surat formal dan nonformal dengan mengorganisasi bagian-bagiannya, menjelaskan fungsinya, dan memprediksi akibat bila bagian hilang.</li><li>Menganalisis kaidah kebahasaan surat (ragam, sapaan, pilihan kata, kesantunan, ejaan) dengan menunjuk kata atau ejaan yang menjadi petunjuk serta perbaikannya.</li><li>Mengevaluasi surat yang bermasalah, termasuk kasus yang mengecoh, dengan Tiga Petunjuk Detektif, lalu merekomendasikan perbaikannya dengan santun.</li></ol><b>Aturan Main</b><ol><li>Semua kegiatan di aplikasi ini dikerjakan sendiri.</li><li>Isi Kartu Identitas Petugas dengan namamu.</li><li>Gunakan bahasa yang santun.</li><li>Selesaikan level secara berurutan.</li><li>Setiap jawaban memakai kata “karena ...”.</li></ol></div><div class="card"><b>Kartu Identitas Petugas</b><input id="nm" placeholder="Nama panggilan petugas pos, mis. Petugas Aji"><input id="kl" placeholder="Surat atau pesan yang pernah kuterima atau kutulis adalah ..."><button class="btn" onclick="saveId()">Simpan kartu</button><div id="idc"></div></div><div class="card"><b>Kuis Kilat</b><div id="kilat"></div><div id="jalur"></div></div>'+
+lv('Level 1: Surat Misterius','Dua amplop tertukar! Baca Surat A dan B, lalu jelaskan dugaanmu: Menurutku Surat ... untuk ... karena ...','','Detektif Muda')+'<div class="card"><b>Cocokkan surat dengan amplopnya</b><div id="mis"></div></div><div class="card"><b>✍️ Catatan Alasan</b><p>Tulis dugaanmu dengan kalimat: <i>“Menurutku Surat ... untuk ... karena ...”</i></p><textarea id="al" rows="2" placeholder="Menurutku Surat ..."></textarea><button class="btn sm" onclick="P.al=document.getElementById(\'al\').value;save();this.textContent=\'Tersimpan ✓\'">Simpan catatan</button></div>'+
+lv('Level 2: Bedah Surat','Simak video materi, lalu baca contoh surat bernomor dan materi struktur surat.','materi','Ahli Bedah Surat')+
+lv('Level 3: Detektif Bahasa','Materi M6, Latihan 3, dan game Pilah Kalimat.','pilah','Detektif Bahasa')+
+lv('Level 4: Misi Akhir Petugas Pos Surat','Materi M7–M8, lalu tentukan jenis 8 Kartu Surat dan 2 Kartu Tantangan, dan akhiri dengan Misi Perbaikan Surat.','misi','Petugas Pos Teladan')+
+lv('Uji pemahaman penuh','Lembar Asesmen Surat Formal dan Nonformal (20 butir).','asesmen')+
+'<div class="card"><b>Pengaturan</b><br><span class="mut">Kemajuanmu tersimpan di perangkat ini. Reset menghapus nama, jalur, skor, lencana, dan semua catatanmu.</span><br><button class="btn" style="margin-top:8px;background:#6b7a88" onclick="if(confirm(\'Hapus semua kemajuan?\')){P={};save();location.reload()}">Reset kemajuan</button></div>';
+quiz($('#kilat'),KILAT,true,s=>{P.jalur=s>=4?'Mahir':'Bimbingan';save();stamps();$('#jalur').innerHTML='<div class="res">Jalurmu: <b>Jalur '+P.jalur+'</b>.'+(P.jalur=='Bimbingan'?'<br>Kartu petunjuk: (1) Kepada siapa dan untuk apa surat ditulis? (2) Adakah kop, nomor, lampiran, hal, alamat tujuan, atau bebas? (3) Bahasanya baku atau akrab? Ingat: bahasa sopan belum tentu formal.':'<br>Kamu siap menghadapi Kartu Tantangan di Misi Akhir.')+'</div>'});
+
+$('#materi').innerHTML='<h2>Materi Surat</h2><details open><summary>🔍 Bedah Surat: lihat contoh bernomor</summary><p class="mut">Pelajari nomor dan fungsinya.</p><h3>Surat formal (10 bagian)</h3>'+FIGF+'<p class="mut">Nomor 1 sampai 10 sama dengan nomor pada tabel M3. Perhatikan: nomor 6 adalah alamat tujuan, nomor 7 salam pembuka, dan nomor 9 salam penutup.</p><h3>Surat nonformal (7 bagian)</h3>'+FIGN+'<p class="mut">Nomor 1 sampai 7 sama dengan nomor pada tabel M4.</p></details>'+'<p class="mut">Buka satu per satu. Pahami fungsi tiap bagian, jangan menghafal urutan.</p>'+MATERI.map(m=>'<details><summary>'+m[0]+'</summary>'+m[1]+'</details>').join('');
+
+$('#latihan').innerHTML='<h2>Petualangan Surat: Latihan</h2><details open><summary>Latihan 1: Pengertian, tujuan, dan jenis surat</summary><div id="l1"></div></details><details><summary>Latihan 3A: Kaidah kebahasaan</summary><div id="l3"></div></details><details><summary>Latihan 3B: Pilah kalimat (formal atau nonformal?)</summary><div id="pk"></div></details><details><summary>Latihan 4: Membedakan jenis surat</summary><div id="l4"></div></details>';
+quiz($('#l1'),L1,true,(x,n)=>part('l1','l1',x,n));
+quiz($('#l3'),L3,true,(x,n)=>part('l3','l3',x,n));
+quiz($('#pk'),KALIMAT,true,(x,n)=>part('l3','pk',x,n));
+quiz($('#l4'),L4,true,(x,n)=>{P.p4=Math.max(P.p4||0,Math.round(100*x/n));save()});
+
+$('#pilah').innerHTML='<h2>Game 1: Ayo Jadi Jagoan Surat</h2><p>Susun bagian surat di kertas kosong, lalu beri nama tiap bagiannya. Suratnya berbeda dari contoh di materi, jadi kamu perlu memahami fungsi tiap bagian. Skor dihitung dari tebakan pertama di tiap halaman, untuk surat formal dan nonformal. Nilai gabungan keduanya 75% ke atas memberi lencana Ahli Bedah Surat.</p><div class="card gcard"><div class="big">✉️🐥📬</div><b>Seret, taruh, periksa!</b><br><span class="mut">Dua halaman permainan: susun surat, lalu beri nama bagiannya.</span><br><button class="btn" onclick="openGame(\'ayo-bermain.html\',\'Ayo Jadi Jagoan Surat\')">🎮 Mainkan Game 1</button></div>';
+$('#misi').innerHTML='<h2>Game 2: Detektif Surat Heboh</h2><p>Tentukan jenis tiap surat dan temukan kunci petunjuknya. Ada 8 Kartu Surat dan 2 Kartu Tantangan. Raih nilai misi minimal 75% (setara 8 kunci tepat tanpa petunjuk) untuk lencana Petugas Pos Teladan. Setelah bermain, pilih satu Kartu Surat yang paling menantang, lalu tulis alasannya di Catatan Detektif memakai Tiga Petunjuk Detektif.</p><div class="card gcard"><div class="big">🕵️💌🚀</div><b>Nyawa 3, waktu terbatas, combo menanti!</b><br><span class="mut">Jawab cepat untuk bonus, jawab benar berturut-turut untuk combo.</span><br><button class="btn" onclick="openGame(\'detektif-surat.html\',\'Detektif Surat Heboh\')">🎮 Mainkan Game 2</button></div><div class="card"><b>✍️ Catatan Detektif</b><p>Pilih satu Kartu Surat yang paling menantang. Tulis jenisnya dan alasanmu dengan “karena ...”.</p><textarea id="cd" rows="3"></textarea><button class="btn sm" onclick="P.cd=document.getElementById(\'cd\').value;save();this.textContent=\'Tersimpan ✓\'">Simpan catatan</button></div><div class="card"><b>🛠️ Misi Perbaikan Surat</b><p>Tiga surat ini sengaja dibuat bermasalah. Pilih <b>satu</b> kartu, lalu evaluasi dan rekomendasikan perbaikannya. Boleh dikerjakan berpasangan bila guru mengarahkan.</p><ol style="line-height:1.55"><li>Tentukan penerima, tujuan, dan jenis surat yang seharusnya dipakai. Tulis dengan “karena ...”.</li><li>Temukan dua masalah pada surat (struktur, ragam bahasa, ejaan, atau kesantunan) dan kutip bukti dari surat.</li><li>Tulis rekomendasi perbaikan: ganti satu kalimat atau bagian yang bermasalah dan jelaskan mengapa perbaikanmu lebih tepat.</li></ol></div><div class="card"><b>Kartu 1</b> <span class="mut">(surat kepada kepala sekolah)</span><p><i>“Hai, Pak Kepala Sekolah! Kami dari OSIS pengen pinjem aula buat bakti sosial hari Sabtu. Boleh ya, Pak? Makasih. Aji (Ketua OSIS)”</i></p></div><div class="card"><b>Kartu 2</b> <span class="mut">(surat kepada sahabat)</span><p><i>“Yth. Saudari Elsa di Tempat. Sehubungan dengan hari ulang tahun saya, bersama ini saya memohon kehadiran Saudari pada hari Minggu. Hormat saya, Dhea.”</i></p></div><div class="card"><b>Kartu 3</b> <span class="mut">(surat kepada sahabat)</span><p><i>“Halo, Windu! Kamu lama banget balas suratku, dasar pemalas! Kalau mau datang ke acaraku, cepat jawab, jangan telat terus.”</i></p></div><div class="card"><b>✍️ Catatan Evaluasi</b><p>Tulis kartu yang kamu pilih, jenis surat yang seharusnya, dua masalahnya dengan kutipan, dan rekomendasi perbaikanmu.</p><textarea id="mp" rows="5"></textarea><button class="btn sm" onclick="P.mp=document.getElementById(\'mp\').value;save();this.textContent=\'Tersimpan ✓\'">Simpan catatan</button></div>';
+$('#asesmen').innerHTML='<h2>Asesmen Surat Formal dan Nonformal</h2><div class="card"><b>📝 Asesmen ada di halaman sendiri</b><p>20 butir pilihan ganda, waktu 30 menit, satu kali kesempatan. Kamu butuh <b>kode dari guru</b> dan <b>internet harus menyala</b> sampai nilai terkirim. Soal dan urutan pilihan diacak untuk tiap murid. Materi dan permainan lain tetap bisa dipakai tanpa internet.</p><button class="btn" onclick="bukaAses()">Buka halaman Asesmen</button></div>';
+
+const MIS=[['Amplop pertama bertuliskan “Untuk Kepala Sekolah”. Surat mana isinya?<br><i>Surat A: “Yth. Bapak Kepala SMP Negeri 1 Contoh di Tempat. Dengan hormat, saya Dhea, murid kelas VII B, memohon izin tidak mengikuti pelajaran pada hari Senin karena sakit. Hormat saya, Dhea.”</i><br><i>Surat B: “Bandung, 23 November 2026. Halo, Windu! Apa kabar? Aku kangen banget nih. ... Salam sayang, Aji.”</i>',['Surat A','Surat B'],0,'Kepala sekolah: izin resmi, Yth., “Dengan hormat,”, bahasa baku.'],['Amplop kedua bertuliskan “Untuk Windu”. Isinya ...',['Surat A','Surat B'],1,'Windu teman: “Halo, Windu!”, “Salam sayang,”, bahasa akrab.']];
+MIS.shuf=false;quiz($('#mis'),MIS,true,(x,n)=>part('l1','mis',x,n));
+function showId(){$('#idc').innerHTML=P.nm?'<div class="res">Petugas <b>'+P.nm.replace(/</g,'&lt;')+'</b>: “Surat atau pesan yang pernah kuterima atau kutulis adalah '+(P.kl||'...').replace(/</g,'&lt;')+'”</div>':''}
+function saveId(){P.nm=$('#nm').value.trim();P.kl=$('#kl').value.trim();save();showId()}
+$('#nm').value=P.nm||'';$('#kl').value=P.kl||'';showId();$('#al').value=P.al||'';$('#cd').value=P.cd||'';$('#mp').value=P.mp||'';
+
+/* ===== GAME (iframe layar penuh) ===== */
+let gfx=null;
+function openGame(u,t){$('#gt').textContent=t;$('#gf').src=u;$('#gm').classList.add('on');$('#gx').focus()}
+function closeGame(){$('#gm').classList.remove('on');$('#gf').src='about:blank';if(gfx){const k=gfx;gfx=null;confetti();stampPop(k)}}
+$('#gx').onclick=closeGame;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#gm').classList.contains('on'))closeGame()});
+addEventListener('message',e=>{const m=e.data;if(e.origin!==location.origin||!m||m.literasa!=='game'||!(m.n>0))return;
+  const pct=Math.max(0,Math.min(100,Math.round(100*m.s/m.n)));
+  if(m.k==='l2'&&(m.mode==='formal'||m.mode==='nonformal')){
+    /* Game 1 menguji struktur surat (Level 2): nilai terbaik tiap jenis surat, lalu dirata-rata. Jenis yang belum dimainkan dihitung 0. */
+    P.g1=P.g1||{};P.g1[m.mode]=Math.max(P.g1[m.mode]||0,pct);
+    const v=Math.round(((P.g1.formal||0)+(P.g1.nonformal||0))/2),old=P.l2||0;P.l2=Math.max(old,v);save();stamps();
+    if(P.l2>=75&&old<75)gfx='l2'}
+  else if(m.k==='l4'){const old=P.l4||0;P.l4=Math.max(old,pct);save();stamps();if(P.l4>=75&&old<75)gfx='l4'}});
+const BD=[['l1','Detektif Muda','Level 1: Surat Misterius'],['l2','Ahli Bedah Surat','Level 2: Bedah Surat (dari Game 1, surat formal dan nonformal)'],['l3','Detektif Bahasa','Level 3: Kaidah kebahasaan'],['l4','Petugas Pos Teladan','Level 4: Misi Akhir (dari Game 2)']];
+
+
+function confetti(){Lit.confetti(34)}
+const LOCKS={lv1:()=>!!P.jalur,lv2:()=>got('l1'),lv3:()=>!!P.s2||got('l2'),lv4:()=>got('l3'),asesmen:()=>!!P.s4||got('l4')};
+const LOCKMSG={lv1:'Selesaikan Kuis Kilat di Level 0 dulu.',lv2:'Raih lencana Detektif Muda di Level 1 dulu (skor 75%).',lv3:'Selesaikan video dan materi Level 2 dulu, sampai tombol “Lanjut ke Level 3”.',lv4:'Raih lencana Detektif Bahasa di Level 3 dulu (skor 75%).',asesmen:'Selesaikan Level 4 (Misi Akhir) dulu, sampai tombol “Ke Asesmen”.'};
+function bukaAses(){if(!unlocked('asesmen')){toast(LOCKMSG.asesmen);return}location.href='asesmen.html'}
+const unlocked=id=>!LOCKS[id]||LOCKS[id]();
+
+function INS(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  return st?'':'<a class="card" href="index.html#pasang" style="display:block;text-decoration:none;color:inherit;border:2px solid var(--v)"><b>📲 Pasang Literasa di layar utama HP-mu</b><p class="mut" style="margin:4px 0 0">Agar materi dan game bisa dibuka tanpa internet. Ketuk untuk melihat caranya (Android dan iPhone).</p></a>'}
+function HOWTO(){return '<details class="card"'+(P.jalur?'':' open')+'><summary><b>🧭 Cara memakai Kantor Pos Kelas</b></summary><ol style="line-height:1.55">'
+ +'<li>Mulai dari <b>Level 0</b>: isi Kartu Identitas dan kerjakan Kuis Kilat. Hasilnya menentukan jalurmu (Mahir atau Bimbingan).</li>'
+ +'<li>Ketuk sebuah level di peta untuk membukanya. Level bergambar 🔒 terbuka setelah level sebelumnya selesai (skor 75%).</li>'
+ +'<li>Tiap level punya langkah di bagian atas, misalnya 🎬 Video, 📖 Baca dulu, ✏️ Coba, 🎮 Game. Ketuk langkahnya atau tombol <b>Lanjut</b> di bawah.</li>'
+ +'<li><b>Materi:</b> ketuk judul untuk membuka. Tabel di HP tampil sebagai kartu, jadi tidak perlu digeser.</li>'
+ +'<li><b>Latihan:</b> ketuk satu jawaban, hasilnya langsung muncul. Tombol <b>Ulangi</b> untuk mencoba lagi; skor terbaikmu yang dicatat.</li>'
+ +'<li><b>Game:</b> tombol <b>Mainkan</b> membuka layar game. Ketuk <b>✕ Tutup</b> untuk kembali, skor dicatat otomatis. Game 1: seret bagian surat, atau ketuk bagian lalu ketuk tempatnya. Game 2: tebak jenis surat lalu pilih kunci petunjuknya.</li>'
+ +'<li><b>Catatan Alasan, Catatan Detektif, dan Refleksi:</b> tulis, lalu ketuk <b>Simpan</b>.</li>'
+ +'<li>Menu bawah: Peta, Asesmen, Prangko (album lencana dan refleksi), dan Aku (pangkat, pengaturan, kode simpan).</li>'
+ +'<li><b>Asesmen</b> butuh kode dari guru dan internet. Semua yang lain bisa dipakai tanpa internet. Kemajuanmu tersimpan di HP ini, jadi jangan hapus data Chrome.</li></ol></details>'}
+
+const main=document.querySelector('main'),d=[...document.querySelectorAll('#materi>details')];
+const mat=(...i)=>i.map(k=>d[k+1]),pr=id=>$('#'+id).closest('details');
+const LVT={lv1:'Urutannya: 🎬 Video, 📖 Baca dulu, ✏️ Coba! Cocokkan surat dengan amplop, isi Catatan Alasan, lalu kerjakan Latihan 1. Skor 75% memberi lencana dan membuka Level 2.',
+lv2:'Baca contoh bernomor dan tabel struktur (ketuk judul untuk membuka), lalu mainkan Game 1 untuk surat formal dan nonformal. Rata-rata keduanya 75% memberi lencana.',
+lv3:'Baca materi kaidah kebahasaan, lalu kerjakan Latihan 3A dan 3B. Skor gabungan 75% memberi lencana dan membuka Level 4.',
+lv4:'Baca Tiga Petunjuk Detektif, kerjakan Latihan 4, lalu mainkan Game 2, tulis Catatan Detektif, dan kerjakan Misi Perbaikan Surat. Nilai misi 75% memberi lencana. Setelah itu Asesmen terbuka.'};
+function lvl(id,ic,t,m,col,steps,nx){const e=document.createElement('section');e.id=id;
+e.innerHTML='<button class="crumb" onclick="show(\'home\')">‹ Peta</button><div class="lb" style="--lc:'+col+'"><div class="bg">'+ic+'</div><div><h2>'+t+'</h2><p>'+m+'</p></div></div><p class="lhint">'+(LVT[id]||'')+'</p><div class="stp">'+steps.map((x,i)=>'<button onclick="sp(\''+id+'\','+i+')">'+x+'</button>').join('')+'</div>'+steps.map((x,i)=>'<div class="pn" id="'+id+i+'"></div>').join('')+'<div class="nx" id="'+id+'n"></div>';
+e._s=steps.length;e._n=nx;main.insertBefore(e,$('#asesmen'));sp(id,0)}
+function sp(id,i){const e=$('#'+id),k=e._s;e.querySelectorAll('.pn').forEach((p,j)=>p.classList.toggle('a',j==i));e.querySelectorAll('.stp button').forEach((b,j)=>{b.classList.toggle('a',j==i);b.classList.toggle('dn',j<i)});
+$('#'+id+'n').innerHTML=i<k-1?'<button class="btn" onclick="sp(\''+id+'\','+(i+1)+')">Lanjut ke langkah '+(i+2)+' →</button>':'<button class="btn" onclick="'+(e._n[2]||'')+'go(\''+e._n[0]+'\')">'+e._n[1]+'</button>';scrollTo(0,0)}
+const put=(id,ns)=>ns.forEach(n=>{if(n.tagName=='DETAILS')n.open=true;$('#'+id).append(n)});
+/* Video: isi SALAH SATU. yt = ID video YouTube; file = nama file video di repo; v:1 = vertikal 9:16 */
+const VIDEO_L2={yt:'',file:'video-level2-v3.mp4',poster:'poster-level2.jpg',v:1};
+const vidHTML=v=>v.yt?'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.yt)+'?rel=0" title="Video materi surat" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div><p class="mut">Video YouTube butuh internet. Bagian lain tetap bisa dibuka tanpa internet.</p>':v.file?'<div class="vid'+(v.v?' v9':'')+'"><video controls playsinline preload="metadata"'+(v.poster?' poster="'+v.poster+'"':'')+' src="'+v.file+'"></video></div>':'<div class="card"><b>🎬 Video materi segera hadir</b><p class="mut">Sementara itu, lanjut ke langkah Baca dulu.</p></div>';
+lvl('lv1','🕵️','Level 1: Surat Misterius','Dua amplop tertukar! Pahami dulu apa itu surat dan jenisnya.','#1f4fd8',['🎬 Video','📖 Baca dulu','✏️ Coba!'],['lv2','Lanjut ke Level 2 →']);
+$('#lv10').innerHTML='<h2>🎬 Simak video materi berikut</h2>'+vidHTML(VIDEO_L2)+'<p class="mut">Video ini gambaran besar seluruh petualanganmu: pengertian, jenis, struktur, dan kaidah kebahasaan surat. Detailnya kita pelajari satu per satu di level berikutnya. Bagian surat formal di video sama dengan tabel M3 (10 bagian).</p>';
+put('lv11',mat(0,1,11));put('lv12',[$('#mis').parentNode,$('#mis').parentNode.nextElementSibling,pr('l1')]);
+lvl('lv2','🔬','Level 2: Bedah Surat','Bongkar susunan surat, temukan fungsi tiap bagian, lalu uji dirimu lewat Game 1.','#e5383b',['📖 Baca dulu','🎮 Game 1'],['lv3','Lanjut ke Level 3 →',"P.s2=1;save();"]);
+put('lv20',[d[0]].concat(mat(2,3,4,8,9)));put('lv21',[...$('#pilah').children]);
+lvl('lv3','🔎','Level 3: Detektif Bahasa','Selidiki ragam bahasa, sapaan, dan ejaan surat.','#0e9f7e',['📖 Baca dulu','✏️ Latihan'],['lv4','Lanjut ke Level 4 →']);
+put('lv30',mat(5,10));put('lv31',[pr('l3'),pr('pk')]);
+lvl('lv4','🏆','Level 4: Misi Akhir','Kumpulkan semua petunjuk dan antar surat ke tujuan.','#ff7a1a',['📖 Baca dulu','✏️ Latihan','🎮 Game 2'],['asesmen','Ke Asesmen →',"P.s4=1;save();"]);
+put('lv40',mat(6,7));put('lv41',[pr('l4')]);put('lv42',[...$('#misi').children]);
+['materi','latihan','bedah','pilah','misi'].forEach(i=>$('#'+i).remove());
+document.querySelectorAll('#peta .card.lv').forEach(x=>x.remove());
+$('#peta').insertAdjacentHTML('afterbegin','<button class="crumb" onclick="show(\'home\')">‹ Peta</button>');
+$('#peta').insertAdjacentHTML('beforeend','<div class="nx"><button class="btn" onclick="go(\'lv1\')">Mulai Level 1</button></div>');
+const IC={home:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',asesmen:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',lencana:'<rect x="4" y="3" width="16" height="18" rx="2" stroke-dasharray="2 2.5"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 9-3 10 0"/>',aku:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'};
+const bn=document.createElement('nav');bn.className='tb';bn.setAttribute('aria-label','Menu utama');
+bn.innerHTML='<div>'+[['home','Peta'],['asesmen','Asesmen'],['lencana','Prangko'],['aku','Aku']].map(x=>'<button data-t="'+x[0]+'" onclick="go(\''+x[0]+'\')"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[x[0]]+'</svg>'+x[1]+'</button>').join('')+'</div>';document.body.append(bn);
+
+const TIP=['Baca dulu materinya, lalu coba latihan. Jangan lupa jawab dengan “karena ...”.','Ingat Tiga Petunjuk Detektif: penerima dan tujuan, struktur, bahasa.','Surat yang sopan belum tentu formal. Lihat penerimanya!','Kop, nomor, lampiran, hal, dan alamat tujuan hanya milik surat formal.','Hebat! Tinggal sedikit lagi, lencana prangko menantimu.'];
+const LV={peta:['Level 0: Loket Selamat Datang','Kenalan dulu dengan kantor pos kelas, lalu tentukan jalurmu!'],lv1:['Level 1: Surat Misterius','Dua amplop tertukar! Bantu cocokkan surat dengan penerimanya.'],lv2:['Level 2: Bedah Surat','Bongkar susunan surat dan temukan fungsi tiap bagian.'],lv3:['Level 3: Detektif Bahasa','Selidiki ragam bahasa, sapaan, dan ejaan surat.'],lv4:['Level 4: Misi Akhir','Kumpulkan semua petunjuk dan antar surat ke tujuan!']};
+function env(t,x,b,cb){const o=$('#ov'),ev=$('#ev');ev.classList.remove('open');$('#oh').style.display='';$('#ot').textContent=t;$('#ox').textContent=x;$('#ob').textContent=b;o.className='on';
+ev.onclick=()=>{if(ev.classList.contains('open'))return;ev.classList.add('open');$('#oh').style.display='none';Lit.burst(ev,16,['💌','✨','⭐','🎉'])};$('#ob').onclick=()=>{o.className='';cb&&cb()};$('#oh').onclick=()=>ev.onclick();ev.tabIndex=0;ev.setAttribute('role','button');ev.setAttribute('aria-label','Ketuk untuk membuka amplop');ev.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ev.onclick()}}}
+function go(id){if(!unlocked(id)){toast(LOCKMSG[id]);return}LV[id]?env(LV[id][0],LV[id][1],'Buka misi',()=>show(id)):show(id)}
+function stampPop(k){const b=BADGES.find(x=>x[0]==k);slam('Lencana baru',b[1],'🏅');Lit.fx('win')}
+/* ===== FITUR v2: XP, pangkat, runtutan, tantangan harian, album, profil, cadangan ===== */
+const RANKS=[['Calon Petugas',0,'🧢'],['Petugas Pos',80,'📮'],['Kurir Cepat',200,'🛵'],['Kepala Loket',350,'🏤'],['Kepala Kantor Pos',500,'🏆']];
+const dISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayISO=()=>dISO(new Date());
+const yestISO=()=>{const d=new Date();d.setDate(d.getDate()-1);return dISO(d)};
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* XP dihitung dari catatan (bukan disimpan), jadi tidak bisa menggelembung: skor kuis terbaik x10, lencana x50, tantangan harian x15, game sampai 20 per jenis. */
+function xp(){let x=0;const q=P.xq||{};for(const k in q)x+=q[k]*10;
+  BADGES.forEach(b=>{if(got(b[0]))x+=50});x+=(P.xd||0)*15;
+  const g=P.g1||{};x+=Math.round(((g.formal||0)+(g.nonformal||0))/10)+Math.round((P.l4||0)/10);return x}
+const rankOf=x=>{let r=0;RANKS.forEach((k,i)=>{if(x>=k[1])r=i});return r};
+const streak=()=>(P.sd===todayISO()||P.sd===yestISO())?(P.sk||0):0;
+function touchStreak(){const t=todayISO();if(P.sd===t)return;P.sk=P.sd===yestISO()?(P.sk||0)+1:1;P.sd=t;P.sb=Math.max(P.sb||0,P.sk);save();chrome()}
+function gain(n){const e=document.createElement('div');e.className='xpt';e.textContent='+'+n+' XP';document.body.append(e);setTimeout(()=>e.remove(),1500)}
+function slam(sm,big,em,delay){setTimeout(()=>{const e=document.createElement('div');e.className='sg';e.innerHTML='<div><small>'+sm+'</small><span>'+em+'</span>'+esc(big)+'</div>';document.body.append(e);setTimeout(()=>e.remove(),2700)},delay||0)}
+function xpCheck(){const r=rankOf(xp());if(P.rk===undefined){P.rk=r;save();return}if(r>P.rk){P.rk=r;save();slam('Pangkat naik',RANKS[r][0],RANKS[r][2],2800);Lit.confetti(30)}}
+function chrome(){const a=$('#bxp'),b=$('#bsk');if(a)a.textContent=xp();if(b)b.textContent=streak()}
+const TITLES={home:'Peta Petualangan',peta:'Level 0: Loket',lv1:'Level 1: Surat Misterius',lv2:'Level 2: Bedah Surat',lv3:'Level 3: Detektif Bahasa',lv4:'Level 4: Misi Akhir',asesmen:'Asesmen',lencana:'Album Prangko',aku:'Profilku'};
+const TABOF={peta:'home',lv1:'home',lv2:'home',lv3:'home',lv4:'home'};
+function show(id){if(!unlocked(id))id='home';
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('a',s.id==id));
+  const t=TABOF[id]||id;document.querySelectorAll('.tb button').forEach(b=>{const on=b.dataset.t==t;b.classList.toggle('a',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  $('#bt').textContent=TITLES[id]||'';if(id==='aku')renderA();scrollTo(0,0)}
+
+/* tantangan harian: satu soal dari bank soal, sama untuk semua murid pada hari yang sama */
+const POOL=[].concat(KILAT,L1,L3,KALIMAT,L4);
+function dailyItem(){const t=todayISO();let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return POOL[h%POOL.length]}
+function dailyHTML(){const t=todayISO();
+  if(P.dd===t)return '<div class="dl dn"><h3>✓ Tantangan hari ini selesai</h3><p class="mut" style="margin:0">'+(P.dr?'Jawabanmu benar, +15 XP. Soal baru muncul besok.':'Belum tepat kali ini. Soal baru muncul besok.')+'</p></div>';
+  return '<div class="dl"><h3>Tantangan hari ini</h3><p class="mut" style="margin:0 0 10px">Satu soal. Benar = +15 XP dan runtutanmu terjaga.</p><div id="daily"></div></div>'}
+function startDaily(){const el=$('#daily');if(!el)return;
+  quiz(el,[dailyItem()],true,s=>{if(P.dd===todayISO())return;P.dd=todayISO();P.dr=s==1?1:0;if(s==1){P.xd=(P.xd||0)+1;gain(15)}save();chrome()},true)}
+
+/* ===== beranda ===== */
+function renderH(){const ok=got;
+const L=[['peta','🏤','Level 0: Loket Selamat Datang','Kenalan dan tentukan jalurmu',!!P.jalur],['lv1','🕵️','Level 1: Surat Misterius','Pengertian, tujuan, dan jenis surat',ok('l1')],['lv2','🔬','Level 2: Bedah Surat',ok('l2')?'Struktur surat formal dan nonformal':P.s2?'Materi selesai. Ulangi Game 1 untuk meraih lencana':'Struktur surat formal dan nonformal + Game 1',ok('l2')],['lv3','🔎','Level 3: Detektif Bahasa','Kaidah kebahasaan dan latihan',ok('l3')],['lv4','🏆','Level 4: Misi Akhir','Tiga petunjuk + Game 2',ok('l4')],['asesmen','🎯','Asesmen Akhir','20 butir, kode dari guru, wajib internet',false]];
+const cur=L.findIndex(x=>!x[4]&&!(x[0]=='lv2'&&P.s2)),n=BADGES.filter(b=>ok(b[0])).length,cl=L[cur<0?5:cur];
+const x=xp(),r=rankOf(x),nr=RANKS[r+1],pct=nr?Math.round(100*(x-RANKS[r][1])/(nr[1]-RANKS[r][1])):100,sk=streak();
+const had=$('#home').dataset.on;
+$('#home').innerHTML=INS()+'<div class="paspor airbox"><div class="in"><div class="pp-top"><div class="pp-id"><h2>'+(P.nm?esc(P.nm):'Petugas Pos')+'</h2><span class="pp-rank">'+RANKS[r][2]+' '+RANKS[r][0]+'</span></div><button class="cap'+(sk?'':' off')+'" onclick="go(\'aku\')" aria-label="Runtutan belajar '+sk+' hari"><div><b>'+sk+'</b><small>hari<br>beruntun</small></div></button></div><div class="xpb" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i id="xpf" style="width:'+(had?pct:0)+'%"></i></div><div class="xpl"><span>'+x+' XP</span><span>'+(nr?nr[1]-x+' XP lagi menuju '+nr[0]:'Pangkat tertinggi')+'</span></div><button class="btn" onclick="go(\''+cl[0]+'\')">Lanjutkan: '+cl[2]+'</button></div></div>'
+ +'<div class="tip"><i>🕊️</i><div><b>Pipi si merpati pos</b><br>'+TIP[(n+(P.jalur?1:0))%TIP.length]+'</div></div>'
+ +dailyHTML()
+ +'<div class="hd"><h3>Jalur petualangan</h3><span class="mut">'+n+' dari 4 lencana</span></div><div class="path">'+L.map((x,i)=>{const lk=!unlocked(x[0]);return '<button class="nd'+(x[4]?' done':lk?' lk':i==cur?' cur':'')+'" onclick="go(\''+x[0]+'\')"'+(lk?' aria-disabled="true"':'')+'><span class="ic">'+(x[4]?'✓':lk?'🔒':x[1])+'</span><span class="tx"><b>'+x[2]+'</b><small>'+(lk?LOCKMSG[x[0]]:x[3])+'</small></span></button>'}).join('')+'</div>'+HOWTO();
+$('#home').dataset.on=1;
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('#xpf');if(f)f.style.width=pct+'%'}));
+startDaily()}
+
+/* ===== album prangko ===== */
+function renderL(){var el=$('#lencana');if(!el)return;if(document.activeElement&&document.activeElement.tagName=='TEXTAREA')return;
+const MI=['🕵️','🔬','🔎','🏆'],COL=['#1f4fd8','#e5383b','#0e9f7e','#ff7a1a'];
+const stamp=(on,ic,name,sub,c)=>'<div class="bd'+(on?' on':'')+'" style="--c:'+c+'"><div class="pf"><div class="md">'+(on?ic:'🔒')+'</div><b>'+name+'</b><small>'+sub+'</small></div>'+(on?'<div class="cp">lulus</div>':'')+'</div>';
+const EX=[['Jalur Mahir','⚡','Kuis Kilat 4 benar atau lebih',P.jalur=='Mahir','#8a5cf6'],['Runtutan 3 hari','🔥','Belajar 3 hari berturut-turut',(P.sb||0)>=3,'#ff7a1a'],['Rajin harian','📅','Benar di 3 tantangan harian',(P.xd||0)>=3,'#0e9f7e']];
+const n=BD.filter(b=>got(b[0])).length+EX.filter(e=>e[3]).length;
+el.innerHTML='<div class="albh"><h2>Album Prangko</h2><span class="chip">'+n+' dari 7</span></div><p class="mut" style="margin-top:0">Tiap level yang lulus (skor 75%) memberi satu prangko.</p><div class="g4">'+BD.map((b,i)=>{const o=got(b[0]);return stamp(o,MI[i],b[1],o?'Diraih ('+P[b[0]]+'%)':b[2],COL[i])}).join('')+'</div><h3>Prangko bonus</h3><div class="mini">'+EX.map(e=>stamp(e[3],e[1],e[0],e[2],e[4])).join('')+'</div><div class="card" style="margin-top:18px"><b>Refleksi</b><p>Satu hal yang berubah dari pemahamanku tentang surat adalah ...</p><textarea id="rf" rows="3"></textarea><p>Bagian yang masih membingungkan bagiku ...</p><textarea id="rg" rows="2"></textarea><button class="btn" onclick="P.rf=$(\'#rf\').value;P.rg=$(\'#rg\').value;save();this.textContent=\'Tersimpan ✓\'">Simpan refleksi</button><p class="mut">Refleksimu tersimpan di perangkat ini. Ceritakan juga kepada gurumu di kelas.</p></div>';
+$('#rf').value=P.rf||'';$('#rg').value=P.rg||''}
+
+/* ===== profil, pengaturan, cadangan ===== */
+function renderA(){const el=$('#aku');if(!el)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+const x=xp(),r=rankOf(x),S=Lit.set,nb=BADGES.filter(b=>got(b[0])).length;
+const seg=(k,opts)=>'<div class="seg" role="group">'+opts.map(o=>'<button class="'+(S[k]==o[0]?'a':'')+'" onclick="Lit.put(\''+k+'\','+(typeof o[0]=='string'?"'"+o[0]+"'":o[0])+');renderA()">'+o[1]+'</button>').join('')+'</div>';
+const sw=(k,t,d)=>'<div class="row"><span>'+t+'<small>'+d+'</small></span><button class="sw" role="switch" aria-checked="'+(S[k]?'true':'false')+'" aria-label="'+t+'" onclick="Lit.put(\''+k+'\','+(S[k]?0:1)+');renderA();Lit.fx(\'ok\')"></button></div>';
+el.innerHTML='<div class="card"><div class="prof"><div class="ava">'+esc((P.nm||'P').trim().charAt(0).toUpperCase()||'P')+'</div><div style="flex:1;min-width:0"><input id="nm2" value="'+esc(P.nm||'')+'" placeholder="Namamu" maxlength="30" aria-label="Nama petugas" style="margin:0" onchange="P.nm=this.value.trim();save();renderH()"><span class="pp-rank">'+RANKS[r][2]+' '+RANKS[r][0]+'</span></div></div>'
++'<div class="stats"><div><b>'+x+'</b><span>XP</span></div><div><b>'+streak()+'</b><span>hari beruntun</span></div><div><b>'+(P.sb||0)+'</b><span>rekor runtutan</span></div></div></div>'
++'<div class="card"><b>Tangga pangkat</b><ul class="rl">'+RANKS.map((k,i)=>'<li class="'+(i<=r?'on':'')+(i==r?' now':'')+'"><i>'+k[2]+'</i>'+k[0]+'<em>'+(i<=r?(i==r?'pangkatmu':'tercapai'):k[1]+' XP')+'</em></li>').join('')+'</ul><p class="mut" style="margin-bottom:0">XP dari kuis (10 per jawaban benar), lencana (50), game, dan tantangan harian (15).</p></div>'
++'<div class="card"><b>Tampilan dan suara</b><div class="row"><span>Tema</span>'+seg('th',[['auto','Otomatis'],['light','Terang'],['dark','Gelap']])+'</div><div class="row"><span>Ukuran huruf</span>'+seg('zm',[[0.92,'A−'],[1,'A'],[1.15,'A+']])+'</div>'+sw('vib','Getar','Terasa saat menjawab')+sw('snd','Suara','Bunyi benar dan salah')+'</div>'
++'<div class="card"><b>Kode simpan</b><p class="mut" style="margin:4px 0 8px">Kemajuanmu hanya ada di HP ini. Simpan kodenya agar bisa dipulihkan bila ganti HP atau data browser terhapus.</p><textarea id="kode" class="code" placeholder="Kode simpan muncul di sini. Tempel kode lama di sini untuk memulihkan." aria-label="Kode simpan"></textarea><div class="btns"><button class="btn sm" onclick="kodeBuat()">Buat dan salin kode</button><button class="btn sm ghost" onclick="kodeFile()">Unduh berkas</button><button class="btn sm ghost" onclick="kodePulih()">Pulihkan dari kode</button></div></div>'
++'<div class="card"><b>Hapus kemajuan</b><p class="mut" style="margin:4px 0 10px">Menghapus nama, jalur, skor, lencana, XP, dan semua catatanmu di HP ini.</p><button class="btn sm warn" onclick="if(confirm(\'Hapus semua kemajuan?\')){P={};save();location.reload()}">Hapus semua</button></div>'
++'<p class="cred">Literasa dibuat oleh Bagus Windu Aji<br>Pendidikan Bahasa Indonesia, Universitas Jenderal Soedirman</p>'}
+const kodeIsi=()=>'LIT4-'+btoa(unescape(encodeURIComponent(JSON.stringify(P))));
+function kodeBuat(){const c=kodeIsi(),t=$('#kode');t.value=c;
+  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('Kode tersalin. Simpan di catatan atau kirim ke dirimu sendiri.','✓')).catch(()=>{t.focus();t.select();toast('Salin kode di kotak itu secara manual.','ℹ️')})}
+function kodeFile(){const b=new Blob([kodeIsi()],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='literasa-kode-simpan.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function kodePulih(){const v=($('#kode').value||'').trim();
+  if(!v){toast('Tempel kode simpan di kotak dulu.','ℹ️');return}
+  if(v.indexOf('LIT4-')!==0){toast('Kode tidak dikenali. Kode harus diawali LIT4-.','⚠️');return}
+  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))))}catch(e){toast('Kode rusak atau terpotong. Salin ulang seluruhnya.','⚠️');return}
+  if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==4){toast('Kode ini berasal dari versi lain dan tidak bisa dipakai.','⚠️');return}
+  if(confirm('Ganti kemajuan di HP ini dengan isi kode?')){P=o;save();location.reload()}}
+
+let seen=0;try{seen=sessionStorage.getItem('spl')}catch(e){}
+if(!seen){try{sessionStorage.setItem('spl',1)}catch(e){}env('Halo, Petugas Pos!','Ada surat penting untukmu! Antar tiap surat ke tujuan yang tepat dan kumpulkan 4 lencana prangko.','Masuk Kantor Pos')}
+stamps();show('home');
+</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>

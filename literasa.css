@@ -1,0 +1,103 @@
+/* ===========================================================
+   LITERASA — sistem desain bersama (v2, "Kantor Pos")
+   Mobile-first, font sistem (jalan offline), mode gelap,
+   garis tepi amplop airmail sebagai ciri khas.
+   Dipakai: index, surat, ayo-bermain, detektif-surat, asesmen
+   =========================================================== */
+:root{
+  color-scheme:light;
+  --ink:#0f1b3d;--ink2:#3a476b;--mut:#5a6788;
+  --bg:#edf1f8;--card:#fff;--line:#d6ddec;--tint:#e6edfb;--tint2:#f4f7fd;
+  --v:#1f4fd8;--v2:#4c79f0;--vd:#163aa6;--onv:#fff;
+  --pink:#e5383b;--mint:#0e9f7e;--sun:#ffc22e;--sky:#2e9bff;--coral:#ff7a1a;
+  --ok:#0e9f7e;--bad:#d9304f;--okbg:#ddf5ec;--badbg:#ffe3e7;
+  --g1:linear-gradient(180deg,#4c79f0,#1f4fd8);
+  --g2:linear-gradient(135deg,#14c79a,#2e9bff);
+  --g3:linear-gradient(135deg,#ffc22e,#ff8a1f);
+  --air:repeating-linear-gradient(-45deg,#e5383b 0 12px,#fff 12px 20px,#1f4fd8 20px 32px,#fff 32px 40px);
+  --sh:0 1px 0 var(--line),0 14px 26px -18px rgba(15,27,61,.45);
+  --sh-s:0 1px 0 var(--line),0 6px 14px -10px rgba(15,27,61,.3);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --f-h:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif",serif;
+  --f-b:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --zoom:1;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --ink:#e9eeff;--ink2:#bac6e6;--mut:#93a0c4;
+  --bg:#0a1124;--card:#121b36;--line:#25315a;--tint:#1a2547;--tint2:#0f1830;
+  --v:#6c93ff;--v2:#8faeff;--vd:#3f63d1;--onv:#071030;
+  --pink:#ff6b6e;--mint:#34d3a5;--sun:#ffd24d;--sky:#5db4ff;--coral:#ff9447;
+  --ok:#34d3a5;--bad:#ff6b84;--okbg:#0f2f2b;--badbg:#3a1822;
+  --g1:linear-gradient(180deg,#8faeff,#6c93ff);
+  --air:repeating-linear-gradient(-45deg,#ff6b6e 0 12px,#121b36 12px 20px,#6c93ff 20px 32px,#121b36 32px 40px);
+  --sh:0 1px 0 var(--line);--sh-s:0 1px 0 var(--line);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --ink:#e9eeff;--ink2:#bac6e6;--mut:#93a0c4;
+    --bg:#0a1124;--card:#121b36;--line:#25315a;--tint:#1a2547;--tint2:#0f1830;
+    --v:#6c93ff;--v2:#8faeff;--vd:#3f63d1;--onv:#071030;
+    --pink:#ff6b6e;--mint:#34d3a5;--sun:#ffd24d;--sky:#5db4ff;--coral:#ff9447;
+    --ok:#34d3a5;--bad:#ff6b84;--okbg:#0f2f2b;--badbg:#3a1822;
+    --g1:linear-gradient(180deg,#8faeff,#6c93ff);
+    --air:repeating-linear-gradient(-45deg,#ff6b6e 0 12px,#121b36 12px 20px,#6c93ff 20px 32px,#121b36 32px 40px);
+    --sh:0 1px 0 var(--line);--sh-s:0 1px 0 var(--line);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;font-size:calc(100% * var(--zoom));scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.6 var(--f-b);overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--f-h);letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:10px}
+.aurora{display:none!important}
+
+/* ---------- keyframes (dipakai halaman lain) ---------- */
+@keyframes inn{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes float{50%{transform:translate(6px,-12px)}}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@keyframes shine{from{transform:translateX(-160%) skewX(-20deg)}to{transform:translateX(260%) skewX(-20deg)}}
+
+/* ---------- tombol: tebal, terasa ditekan ---------- */
+.btn{appearance:none;border:0;cursor:pointer;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  min-height:48px;font:700 1rem var(--f-b);color:var(--onv);background:var(--v);padding:12px 22px;border-radius:14px;
+  box-shadow:0 4px 0 var(--vd);transition:transform .12s,box-shadow .12s,filter .2s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--vd)}
+.btn:disabled{background:var(--line);color:var(--mut);box-shadow:0 4px 0 color-mix(in srgb,var(--line) 70%,#000);cursor:not-allowed;transform:none}
+.btn.sm{min-height:40px;padding:8px 16px;font-size:.9rem;border-radius:12px;box-shadow:0 3px 0 var(--vd)}
+.btn.sm:active{transform:translateY(2px);box-shadow:0 1px 0 var(--vd)}
+.btn.ghost{background:var(--card);color:var(--v);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line)}
+.btn.ghost:active{box-shadow:inset 0 0 0 2px var(--line),0 0 0 var(--line)}
+.btn.warn{background:var(--bad);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 65%,#000)}
+.btn.blk{display:flex;width:100%}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+
+/* ---------- ciri khas: garis amplop airmail & prangko bergerigi ---------- */
+.air{background:var(--air);height:6px}
+.airbox{padding:5px;border-radius:20px;background:var(--air)}
+.airbox>.in{background:var(--card);border-radius:16px}
+.perf{--d:5px;background:var(--card);
+  -webkit-mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/14px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/14px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 14px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 14px repeat-y;
+  -webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--d) at 50% 0,#0000 97%,#000) top/14px 100% repeat-x,radial-gradient(circle var(--d) at 50% 100%,#0000 97%,#000) bottom/14px 100% repeat-x,radial-gradient(circle var(--d) at 0 50%,#0000 97%,#000) left/100% 14px repeat-y,radial-gradient(circle var(--d) at 100% 50%,#0000 97%,#000) right/100% 14px repeat-y;
+  mask-composite:intersect}
+
+/* ---------- toast ---------- */
+.tst{position:fixed;left:50%;bottom:calc(88px + var(--sab));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:500;max-width:90vw;font-weight:700;text-align:center;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:pop .3s var(--spring)}
+
+/* ---------- konfeti emoji ---------- */
+.cf{position:fixed;top:-40px;z-index:300;pointer-events:none;animation:cfall 2.2s cubic-bezier(.3,.1,.6,1) forwards}
+@keyframes cfall{to{transform:translate(var(--dx,0),112vh) rotate(560deg)}}
+
+/* ---------- elemen lama yang tidak lagi dianimasikan ---------- */
+.rv,.rv.rv-in{opacity:1;transform:none;transition:none}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{--f-s:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif",serif}

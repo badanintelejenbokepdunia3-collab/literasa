@@ -1,0 +1,36 @@
+/* skin v2 untuk index, game, dan asesmen: font sistem, warna Kantor Pos, mode gelap */
+body{--f-h:var(--f-b)}
+h1,h2,h3,.card h1,h1.wm,.logo,.skor{font-family:var(--f-s)}
+b,strong{font-family:inherit}
+.o1,.o2,.o3{display:none}
+.ib{background:linear-gradient(var(--card),var(--card)) padding-box,var(--air) border-box;border:5px solid transparent;border-radius:20px;color:var(--ink);box-shadow:none}
+.ib .sb{color:var(--mut)}.ib .btn{background:var(--v);color:var(--onv)}.ib .btn.g{background:transparent;color:var(--v);border:2px solid var(--line);box-shadow:none}
+.m.dark{background:linear-gradient(145deg,#0f1b3d,#1f4fd8)}
+.m.off{border-color:var(--line)}
+.m,.t,.pill,.stats li,#ins,.bubble,.snd,.opt,.nv,.card:not(.gcard){background-color:var(--card)}
+.m.big,.m.mint,.m.sun,.m.dark{background-color:initial}
+.m.big{background:var(--v);color:var(--onv)}.m.big p{color:inherit;opacity:.9}
+.mq span:nth-child(even){color:var(--sun);font-family:var(--f-s);font-style:italic}
+input[type=text],textarea,select{background:var(--card)}
+.warn{background:color-mix(in srgb,var(--sun) 22%,var(--card));color:var(--ink)}
+.alert{background:var(--badbg);color:var(--ink)}
+.slot{background:var(--tint2);border-color:var(--line)}.slot.full{background:var(--card);border-color:var(--line)}
+.slot.ok{background:var(--okbg)}.slot.bad{background:var(--badbg)}
+.chip.sel{outline-color:var(--v)}
+.tj.b{background:var(--okbg);color:var(--ink)}.tj.s{background:var(--badbg);color:var(--ink)}.tj.k{background:color-mix(in srgb,var(--sun) 25%,var(--card));color:var(--ink)}
+.tm.low{background:var(--badbg);color:var(--bad)}
+.opt{border-bottom-width:4px}
+.opt:active{transform:translateY(2px);border-bottom-width:2px}
+button.b{min-height:48px}
+button.b.o{background:var(--card)}
+#ov{background:rgba(7,14,40,.92)}
+.card h1{background:none;-webkit-text-fill-color:currentColor;color:var(--v)}
+.skor{background:none;-webkit-text-fill-color:currentColor;color:var(--v)}
+.paper{color:#111}
+h1.wm .g,.type b{background:none;-webkit-text-fill-color:currentColor;color:var(--v)}
+.bdg.n{background:var(--coral)}
+@media(max-width:480px){nav{padding-left:10px}.logo{font-size:1.05rem;gap:6px}nav .lk a{padding:8px 8px;font-size:.84rem}}
+.card:not(.gcard){background:var(--card)}
+@media(max-width:760px){header{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;padding-top:max(6px,var(--sat))!important}}
+.mq{background:var(--v);color:var(--onv)}
+.logo{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--v)!important}
